@@ -91,7 +91,7 @@ This supplementary table is retained to show why the oriented communication-only
 
 \begin{table*}[t]
 \centering
-\caption{OfficeCaltech oriented FedGeo-Comm paired ten-seed deltas. Negative $\Delta$Risk and $\Delta$Conf. are better. The left block compares against FedAvg; the right block compares against Top-$k$ at the same active-coordinate budget.}
+\caption{OfficeCaltech oriented FedGeo-Comm paired ten-seed deltas. Negative $\Delta$Risk and $\Delta$Conf. are better. The left block compares against FedAvg, the right block compares against Top-$k$ at the same active-coordinate budget.}
 \label{tab:supp-officecaltech-oriented-per-seed}
 \resizebox{\textwidth}{!}{\input{tables/tab_office_caltech_oriented_10seed_per_seed}}
 \end{table*}
@@ -144,7 +144,7 @@ The 10-round setting strengthens the main PACS result: FedGeo-Full moves from a 
 
 Table~\ref{tab:supp-geo-noise} reports a lightweight geometry-noise sensitivity analysis.
 Gaussian noise is added to the final-round $d_{\mathrm{geo}}$ matrix at fractions of the empirical off-diagonal standard deviation.
-This is not a formal differential-privacy guarantee; it is a sanity check that the diagnostic geometry-conflict signal is not destroyed by small perturbations.
+This is not a formal differential-privacy guarantee, it is a sanity check that the diagnostic geometry-conflict signal is not destroyed by small perturbations.
 
 \begin{table*}[t]
 \centering
