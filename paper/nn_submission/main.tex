@@ -461,7 +461,7 @@ The diagnostic question is whether $d_{\mathrm{geo}}$ or geometry-derived risk s
 
 \begin{table*}[t]
 \centering
-\caption{FedGeo exported protocol. These files are generated per round and are kept stable so that diagnostics, training controls, and reliability validation consume the same visual geometry without depending on private training internals.}
+\caption{FedGeo exported protocol. These files are generated per round and are kept stable so that diagnostics, training controls, and reliability validation consume the same visual geometry without depending on private training states.}
 \label{tab:artifact-protocol}
 \input{tables/tab_artifact_protocol}
 \end{table*}
@@ -796,7 +796,8 @@ FedGeo-Diag tests whether geometry explains failures without modifying training.
 FedGeo-Full tests whether the combined geometry controls reduce worst-client risk.
 For \riskmethod, local conformal is the main reliability baseline, while geometry-conditioned and risk-capped variants test whether FedGeo geometry can repair calibration-scarce or extreme-tail clients without unbounded set-size growth.
 For attribution, the main text additionally reports a PACS component stress test: graph aggregation alone, removal of the risk-control signal, removal of adaptive communication, and removal of guarded tail weighting.
-This does not replace a future exhaustive signature-component sweep, but it addresses the main major-revision concern that the improvement might be only a prototype/FedProto-style effect or an unconstrained graph-sharing effect.
+This ablation tests two simpler explanations.
+It asks whether the improvement is only a prototype-style effect or an unconstrained graph-sharing effect.
 
 \section{Results}
 
@@ -855,7 +856,7 @@ The paired seed-level statistics for the key worst-client comparisons are report
 \end{table*}
 
 Table~\ref{tab:geometry-signature-ablation} isolates the geometry-distance components themselves.
-This ablation addresses a stricter reviewer question: whether FedGeo is merely label skew, FedProto-style prototypes, or a reusable visual geometry object.
+This ablation addresses whether FedGeo is merely label skew, FedProto-style prototypes, or a reusable visual geometry object.
 The answer is mixed in a useful way.
 Label-only geometry gives much weaker $d_{\mathrm{geo}}$--conflict alignment, while prototype-based visual geometry sharply increases the alignment.
 Adding variance and radius gives the best worst-client risk in this PACS ablation, showing that distribution spread and feature support matter beyond class means.
@@ -1134,4 +1135,3 @@ Raw benchmark images are not redistributed by the authors when the original lice
 \bibliography{references}
 
 \end{document}
-
