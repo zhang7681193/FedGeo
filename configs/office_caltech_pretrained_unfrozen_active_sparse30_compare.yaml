@@ -1,0 +1,112 @@
+run:
+  name: office_caltech_pretrained_unfrozen_active_sparse30_compare
+  output_root: results
+  seed: 0
+  device: auto
+
+fedrisk_artifacts_dir: fedrisk_artifacts
+
+fedrisk:
+  enabled: true
+  cal_fraction: 0.5
+  split_mode: prefix
+  include_features: true
+
+data:
+  dataset: office_caltech
+  root: data
+  domain_root: 'C:\Users\zhang\Documents\Codex\2026-05-01\fupsc_selective_comm_pami_dev\data_digits\OfficeCaltech'
+  search_local: true
+  search_workspace_parents: true
+  domains:
+    - amazon
+    - caltech10
+    - dslr
+    - webcam
+  num_classes: 10
+  image_size: 96
+  train_dir_name: train
+  test_dir_name: test
+  train_split: 0.8
+  batch_size: 64
+  num_workers: 0
+  pin_memory: true
+
+model:
+  name: resnet18_vision
+  num_classes: 10
+  pretrained: true
+  freeze_backbone: false
+
+training:
+  rounds: 5
+  local_epochs: 1
+  optimizer: sgd
+  lr: 0.01
+  momentum: 0.9
+  weight_decay: 0.0001
+  fedprox_mu: 0.0
+  client_fraction: 1.0
+  eval_every: 1
+
+geometry:
+  enabled: true
+  extract_on: global
+  max_batches: 8
+  distance_weights:
+    proto: 1.0
+    cov: 0.2
+    radius: 0.2
+    uncertainty: 0.2
+    label: 0.5
+    missing: 1.0
+  graph_tau: 1.0
+  novelty_k: 2
+  coverage_graph_weight: 0.75
+  risk_coverage_graph_weight: 0.75
+  risk_label_breadth_weight: 0.0
+  risk_feature_energy_weight: 0.25
+
+diagnostics:
+  enabled: true
+
+communication:
+  sparse_methods:
+    - topk
+    - utility_only
+    - fedgeo_comm
+    - fedgeo_full
+  budget_basis: active
+  total_fraction: 0.3
+  min_fraction: 0.05
+  active_epsilon: 1.0e-12
+  eta: 3.0
+  mu: 0.1
+  lambda_privacy: 0.0
+  utility_mode: abs_delta
+  layer_privacy_risk:
+    classifier: 1.0
+    fc: 1.0
+    default: 0.1
+
+methods:
+  - fedavg
+  - topk
+  - utility_only
+  - fedgeo_full
+
+fedgeo:
+  agg_gamma: 0.0
+  fair_gamma: 1.0
+  fair_novelty_weight: 0.0
+  performance_risk_weight: 1.50
+  communication_history_risk_weight: 0.80
+  max_weight_ratio: 2.0
+  max_client_weight: 0.45
+  anchor_alpha: 0.0
+  warmup_rounds: 2
+  warmup_min_scale: 0.60
+  guard_enabled: true
+  guard_acc_drop_tolerance: 0.02
+  guard_risk_improvement_tolerance: 0.0
+  guard_scale: 0.60

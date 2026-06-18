@@ -1,0 +1,135 @@
+run:
+  name: domainnetmini_pretrained_active_sparse50_actiongate_tailrisk_5seed
+  output_root: results
+  seed: 0
+  device: auto
+  always_use_method_subdirs: true
+  skip_completed: true
+
+fedrisk_artifacts_dir: fedrisk_artifacts
+
+fedrisk:
+  enabled: true
+  cal_fraction: 0.5
+  split_mode: prefix
+  include_features: true
+
+data:
+  dataset: domainnet
+  root: data
+  domain_root: 'C:\Users\zhang\Documents\Codex\2026-05-01\fupsc_selective_comm_pami_dev\data_domainnet\DomainNetMini'
+  search_local: true
+  search_workspace_parents: true
+  domains:
+    - clipart
+    - infograph
+    - painting
+    - quickdraw
+    - real
+    - sketch
+  num_classes: 60
+  image_size: 96
+  train_dir_name: train
+  test_dir_name: test
+  train_split: 0.8
+  batch_size: 32
+  num_workers: 2
+  pin_memory: true
+
+model:
+  name: resnet18_vision
+  num_classes: 60
+  pretrained: true
+  freeze_backbone: true
+
+training:
+  rounds: 5
+  local_epochs: 3
+  optimizer: sgd
+  lr: 0.1
+  momentum: 0.9
+  weight_decay: 0.0001
+  fedprox_mu: 0.0
+  client_fraction: 1.0
+  eval_every: 1
+
+geometry:
+  enabled: true
+  extract_on: global
+  max_batches: 8
+  distance_weights:
+    proto: 1.0
+    cov: 0.2
+    radius: 0.2
+    uncertainty: 0.2
+    label: 0.5
+    missing: 1.0
+  graph_tau: 1.0
+  novelty_k: 2
+  coverage_graph_weight: 0.75
+  risk_coverage_graph_weight: 0.0
+  risk_label_breadth_weight: 0.0
+  risk_feature_energy_weight: 1.0
+
+diagnostics:
+  enabled: true
+
+communication:
+  sparse_methods:
+    - topk
+    - utility_only
+    - fedgeo_comm
+    - fedgeo_full
+  budget_basis: active
+  total_fraction: 0.5
+  min_fraction: 0.1
+  active_epsilon: 1.0e-12
+  eta: 3.0
+  mu: 0.1
+  lambda_privacy: 0.0
+  utility_mode: abs_delta
+  protect_active_only: true
+  protected_layers:
+    fedgeo_full:
+      - classifier
+      - fc
+  layer_privacy_risk:
+    classifier: 1.0
+    fc: 1.0
+    default: 0.1
+
+methods:
+  - fedgeo_full_fedbn
+
+fedgeo:
+  agg_gamma: 0.0
+  fair_gamma: 0.55
+  fair_novelty_weight: 0.0
+  performance_risk_weight: 1.20
+  communication_history_risk_weight: 0.50
+  orient_geometry_risk_enabled: true
+  orient_geometry_min_abs_corr: 0.05
+  orient_geometry_neutralize_weak: true
+  actionability_gate_enabled: true
+  actionability_gate_min_corr: 0.0
+  actionability_gate_min_scale: 0.0
+  actionability_gate_soft_window: 0.20
+  actionability_gate_communication_enabled: true
+  pareto_gate_enabled: true
+  pareto_gate_start_round: 0
+  pareto_gate_steps: 4
+  pareto_gate_mean_tolerance: 0.0
+  pareto_gate_worst_acc_tolerance: 0.0
+  pareto_gate_worst_risk_tolerance: 0.0
+  pareto_gate_mean_weight: 1.0
+  pareto_gate_worst_weight: 2.0
+  pareto_gate_risk_weight: 2.0
+  max_weight_ratio: 1.55
+  max_client_weight: 0.34
+  anchor_alpha: 0.25
+  warmup_rounds: 3
+  warmup_min_scale: 0.40
+  guard_enabled: true
+  guard_acc_drop_tolerance: 0.015
+  guard_risk_improvement_tolerance: 0.0
+  guard_scale: 0.50

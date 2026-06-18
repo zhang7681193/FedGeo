@@ -1,0 +1,15 @@
+\tablefontsize
+\begin{tabular}{lrrrrrl}
+\toprule
+Variant & Mean Acc. & Worst Acc. & Worst Risk & Conflict & Active Cov. & Readout \\
+\midrule
+FedGeo-Full adaptive & 0.7092 & 0.6094 & 0.0998 & 0.5703 & 0.2940 & reference controller \\
+No prototype regularizer & 0.7078 & 0.6086 & 0.0992 & 0.5709 & 0.2942 & near-neutral component \\
+No guarded DRO & 0.7100 & 0.6008 & 0.1092 & 0.5712 & 0.2943 & weaker tail protection \\
+No adaptive communication & 0.7053 & 0.6023 & 0.1029 & 0.5703 & 0.2899 & small tail/mean loss \\
+No protected layers & 0.7129 & 0.6125 & 0.1004 & 0.5705 & 0.2941 & near-neutral in PACS \\
+No risk-control signal & 0.7063 & 0.5789 & 0.1273 & 0.5731 & 0.2995 & tail risk degrades \\
+Agg-only geometry graph & 0.7020 & 0.4656 & 0.2363 & 0.5773 & 1.0000 & graph sharing alone fails \\
+No alignment guard & 0.7061 & 0.6289 & 0.0771 & 0.5682 & 0.2940 & tail-favorable but less safe as a universal rule \\
+\bottomrule
+\end{tabular}

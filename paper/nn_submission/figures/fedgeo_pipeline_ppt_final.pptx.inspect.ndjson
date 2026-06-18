@@ -1,0 +1,193 @@
+{"kind":"deck","id":"pr/xkrexf","name":"Deck"}
+{"kind":"layout","layoutId":"/ppt/slideMasters/slideMaster1.xml","name":"","type":"master"}
+{"kind":"layout","layoutId":"/ppt/slideLayouts/slideLayout1.xml","name":"DEFAULT"}
+{"kind":"slide","id":"sl/2x4nap4r","slide":1,"title":"FedGeo: From Hidden Tail-Client Failure to Actionable Visual Geometry","textShapes":52}
+{"kind":"textbox","id":"sh/cvixczed","slide":1,"name":"Text 0","text":"FedGeo: From Hidden Tail-Client Failure to Actionable Visual Geometry","textPreview":"FedGeo: From Hidden Tail-Client Failure to Actionable Visual Geometry","textChars":69,"textLines":1,"bbox":[28.8,11.52,1224,33.6]}
+{"kind":"textbox","id":"sh/5gbq1ory","slide":1,"name":"Text 1","text":"One reusable client representation geometry object: diagnostics, training control, and downstream reliability as tests of that object.","textPreview":"One reusable client representation geometry object: diagnostics, training control, and downstream reliability as tests of that object.","textChars":134,"textLines":1,"bbox":[29.76,45.12,1209.6,19.2]}
+{"kind":"shape","id":"sh/udg7adsj","slide":1,"name":"Shape 2","bbox":[24,80.64,362.88,532.8]}
+{"kind":"shape","id":"sh/nyd0z610","slide":1,"name":"Shape 3","bbox":[408,80.64,427.2,532.8]}
+{"kind":"shape","id":"sh/cj6tovah","slide":1,"name":"Shape 4","bbox":[858.24,80.64,398.4,532.8]}
+{"kind":"shape","id":"sh/54zidony","slide":1,"name":"Shape 5","bbox":[41.28,96.96,32.64,32.64]}
+{"kind":"textbox","id":"sh/u9knih4b","slide":1,"name":"Text 6","text":"A","textPreview":"A","textChars":1,"textLines":1,"bbox":[41.28,97.44,32.64,32.64]}
+{"kind":"textbox","id":"sh/judg7ads","slide":1,"name":"Text 7","text":"Average view hides failure","textPreview":"Average view hides failure","textChars":26,"textLines":1,"bbox":[79.68,94.08,268.8,26.88]}
+{"kind":"textbox","id":"sh/nyd0z610","slide":1,"name":"Text 8","text":"Heterogeneous clients","textPreview":"Heterogeneous clients","textChars":21,"textLines":1,"bbox":[41.28,130.56,307.2,21.12]}
+{"kind":"shape","id":"sh/udg7adsj","slide":1,"name":"Shape 9","bbox":[425.28,96.96,32.64,32.64]}
+{"kind":"textbox","id":"sh/54zidony","slide":1,"name":"Text 10","text":"B","textPreview":"B","textChars":1,"textLines":1,"bbox":[425.28,97.44,32.64,32.64]}
+{"kind":"textbox","id":"sh/cj6tovah","slide":1,"name":"Text 11","text":"Client visual geometry","textPreview":"Client visual geometry","textChars":22,"textLines":1,"bbox":[463.68,94.08,268.8,26.88]}
+{"kind":"textbox","id":"sh/nap4r65w","slide":1,"name":"Text 12","text":"Class-conditional signature → exported geometry","textPreview":"Class-conditional signature → exported geometry","textChars":47,"textLines":1,"bbox":[425.28,130.56,307.2,21.12]}
+{"kind":"shape","id":"sh/upwb2hwf","slide":1,"name":"Shape 13","bbox":[875.52,96.96,32.64,32.64]}
+{"kind":"textbox","id":"sh/5gbq1ory","slide":1,"name":"Text 14","text":"C","textPreview":"C","textChars":1,"textLines":1,"bbox":[875.52,97.44,32.64,32.64]}
+{"kind":"textbox","id":"sh/cvixczed","slide":1,"name":"Text 15","text":"Actionability tests","textPreview":"Actionability tests","textChars":19,"textLines":1,"bbox":[913.92,94.08,268.8,26.88]}
+{"kind":"textbox","id":"sh/jm1cfa9w","slide":1,"name":"Text 16","text":"Same frozen geometry object, different tests","textPreview":"Same frozen geometry object, different tests","textChars":44,"textLines":1,"bbox":[875.52,130.56,307.2,21.12]}
+{"kind":"shape","id":"sh/u18jqh0f","slide":1,"name":"Shape 17","bbox":[48,181.44,80.64,85.44]}
+{"kind":"shape","id":"sh/25kb6xkf","slide":1,"name":"Shape 18","bbox":[65.28,196.8,46.08,38.4]}
+{"kind":"shape","id":"sh/rqd4vmtw","slide":1,"name":"Shape 19","bbox":[70.08,217.92,22.08,15.36]}
+{"kind":"shape","id":"sh/kb6xkf6d","slide":1,"name":"Shape 20","bbox":[86.4,213.12,23.04,20.16]}
+{"kind":"shape","id":"sh/9w3m94fu","slide":1,"name":"Shape 21","bbox":[98.88,201.6,7.68,7.68]}
+{"kind":"textbox","id":"sh/2t83itgf","slide":1,"name":"Text 22","text":"photo","textPreview":"photo","textChars":5,"textLines":1,"bbox":[55.68,237.12,65.28,17.28]}
+{"kind":"shape","id":"sh/re1w7mp0","slide":1,"name":"Shape 23","bbox":[71.04,255.36,8.64,8.64]}
+{"kind":"shape","id":"sh/kzupwb2h","slide":1,"name":"Shape 24","bbox":[86.4,255.36,8.64,8.64]}
+{"kind":"shape","id":"sh/9knih4by","slide":1,"name":"Shape 25","bbox":[101.76,255.36,8.64,8.64]}
+{"kind":"shape","id":"sh/2p8nqxs7","slide":1,"name":"Shape 26","bbox":[153.6,181.44,80.64,85.44]}
+{"kind":"shape","id":"sh/ra5gbq1o","slide":1,"name":"Shape 27","bbox":[179.52,206.4,32.64,31.68]}
+{"kind":"shape","id":"sh/xs72x4na","slide":1,"name":"Shape 28","bbox":[188.16,209.28,2.88,-12.48]}
+{"kind":"shape","id":"sh/87ed8bat","slide":1,"name":"Shape 29","bbox":[203.52,209.28,-2.88,-12.48]}
+{"kind":"shape","id":"sh/fmlkjm1c","slide":1,"name":"Shape 30","bbox":[191.04,196.8,9.6,0]}
+{"kind":"textbox","id":"sh/q1orytsv","slide":1,"name":"Text 31","text":"product","textPreview":"product","textChars":7,"textLines":1,"bbox":[161.28,237.12,65.28,17.28]}
+{"kind":"shape","id":"sh/1gvy90je","slide":1,"name":"Shape 32","bbox":[176.64,255.36,8.64,8.64]}
+{"kind":"shape","id":"sh/8z25kb6x","slide":1,"name":"Shape 33","bbox":[192,255.36,8.64,8.64]}
+{"kind":"shape","id":"sh/je9cvixc","slide":1,"name":"Shape 34","bbox":[207.36,255.36,8.64,8.64]}
+{"kind":"shape","id":"sh/qtcj6tov","slide":1,"name":"Shape 35","bbox":[261.12,181.44,80.64,85.44]}
+{"kind":"shape","id":"sh/xczed8v6","slide":1,"name":"Shape 36","bbox":[288,227.52,30.72,-25.92]}
+{"kind":"shape","id":"sh/8v6psfil","slide":1,"name":"Shape 37","bbox":[316.8,198.72,11.52,11.52]}
+{"kind":"shape","id":"sh/w3m94fu1","slide":1,"name":"Shape 38","bbox":[286.08,230.4,42.24,0]}
+{"kind":"textbox","id":"sh/loj2t83i","slide":1,"name":"Text 39","text":"sketch","textPreview":"sketch","textChars":6,"textLines":1,"bbox":[268.8,237.12,65.28,17.28]}
+{"kind":"shape","id":"sh/ex0nuxc3","slide":1,"name":"Shape 40","bbox":[284.16,255.36,8.64,8.64]}
+{"kind":"shape","id":"sh/3itgfmlk","slide":1,"name":"Shape 41","bbox":[299.52,255.36,8.64,8.64]}
+{"kind":"shape","id":"sh/wb2hwfyx","slide":1,"name":"Shape 42","bbox":[314.88,255.36,8.64,8.64]}
+{"kind":"shape","id":"sh/lwval87e","slide":1,"name":"Shape 43","bbox":[106.56,317.76,80.64,85.44]}
+{"kind":"shape","id":"sh/e9cvixcz","slide":1,"name":"Shape 44","bbox":[135.36,340.8,32.64,30.72]}
+{"kind":"textbox","id":"sh/3q5o7qpg","slide":1,"name":"Text 45","text":"!","textPreview":"!","textChars":1,"textLines":1,"bbox":[135.36,345.6,32.64,23.04]}
+{"kind":"textbox","id":"sh/sneloj2t","slide":1,"name":"Text 46","text":"rare","textPreview":"rare","textChars":4,"textLines":1,"bbox":[114.24,373.44,65.28,17.28]}
+{"kind":"shape","id":"sh/l87ed8ba","slide":1,"name":"Shape 47","bbox":[129.6,391.68,8.64,8.64]}
+{"kind":"shape","id":"sh/b6xkf6dc","slide":1,"name":"Shape 48","bbox":[144.96,391.68,8.64,8.64]}
+{"kind":"shape","id":"sh/il0rqd4v","slide":1,"name":"Shape 49","bbox":[160.32,391.68,8.64,8.64]}
+{"kind":"shape","id":"sh/tcj6tova","slide":1,"name":"Shape 50","bbox":[228.48,317.76,80.64,85.44]}
+{"kind":"shape","id":"sh/0rqd4vmt","slide":1,"name":"Shape 51","bbox":[257.28,339.84,32.64,32.64]}
+{"kind":"shape","id":"sh/byhgn29g","slide":1,"name":"Shape 52","bbox":[263.04,346.56,4.8,4.8]}
+{"kind":"shape","id":"sh/idonyd0z","slide":1,"name":"Shape 53","bbox":[272.64,344.64,4.8,4.8]}
+{"kind":"shape","id":"sh/t47y1kre","slide":1,"name":"Shape 54","bbox":[277.44,354.24,4.8,4.8]}
+{"kind":"shape","id":"sh/0je9cvix","slide":1,"name":"Shape 55","bbox":[283.2,366.72,14.4,-18.24]}
+{"kind":"textbox","id":"sh/bulwval8","slide":1,"name":"Text 56","text":"art","textPreview":"art","textChars":3,"textLines":1,"bbox":[236.16,373.44,65.28,17.28]}
+{"kind":"shape","id":"sh/i9s36hcr","slide":1,"name":"Shape 57","bbox":[251.52,391.68,8.64,8.64]}
+{"kind":"shape","id":"sh/6xkf6dcb","slide":1,"name":"Shape 58","bbox":[266.88,391.68,8.64,8.64]}
+{"kind":"shape","id":"sh/zed8v6ps","slide":1,"name":"Shape 59","bbox":[282.24,391.68,8.64,8.64]}
+{"kind":"shape","id":"sh/oza1gvy9","slide":1,"name":"Shape 60","bbox":[41.28,449.28,328.32,0]}
+{"kind":"shape","id":"sh/hk3q5o7q","slide":1,"name":"Shape 61","bbox":[41.28,470.4,328.32,127.68]}
+{"kind":"textbox","id":"sh/65wjudg7","slide":1,"name":"Text 62","text":"Aggregate metric","textPreview":"Aggregate metric","textChars":16,"textLines":1,"bbox":[54.72,480,301.44,21.12]}
+{"kind":"shape","id":"sh/zqtcj6to","slide":1,"name":"Shape 63","bbox":[54.72,517.44,203.52,15.36]}
+{"kind":"shape","id":"sh/obm58z25","slide":1,"name":"Shape 64","bbox":[54.72,517.44,155.52,15.36]}
+{"kind":"textbox","id":"sh/hwfyxobm","slide":1,"name":"Text 65","text":"Mean acc OK","textPreview":"Mean acc OK","textChars":11,"textLines":1,"bbox":[273.6,513.6,81.6,21.12]}
+{"kind":"shape","id":"sh/a9w3m94f","slide":1,"name":"Shape 66","bbox":[54.72,556.8,203.52,15.36]}
+{"kind":"shape","id":"sh/zupwb2hw","slide":1,"name":"Shape 67","bbox":[54.72,556.8,134.4,15.36]}
+{"kind":"textbox","id":"sh/l0rqd4vm","slide":1,"name":"Text 68","text":"Worst risk high","textPreview":"Worst risk high","textChars":15,"textLines":1,"bbox":[273.6,552.96,86.4,21.12]}
+{"kind":"textbox","id":"sh/wfyxobm5","slide":1,"name":"Text 69","text":"Average hides tail-client failure","textPreview":"Average hides tail-client failure","textChars":33,"textLines":1,"bbox":[54.72,577.92,301.44,17.28]}
+{"kind":"shape","id":"sh/7u54zido","slide":1,"name":"Shape 70","bbox":[388.8,355.2,17.28,19.2]}
+{"kind":"shape","id":"sh/ed8bat47","slide":1,"name":"Shape 71","bbox":[837.12,355.2,19.2,19.2]}
+{"kind":"shape","id":"sh/lc7u54zi","slide":1,"name":"Shape 72","bbox":[429.12,181.44,185.28,340.8]}
+{"kind":"textbox","id":"sh/wra5gbq1","slide":1,"name":"Text 73","text":"ClientVisualSignature","textPreview":"ClientVisualSignature","textChars":21,"textLines":1,"bbox":[441.6,192.96,160.32,21.12]}
+{"kind":"shape","id":"sh/36hcrmhk","slide":1,"name":"Shape 74","bbox":[445.44,230.4,32.64,32.64]}
+{"kind":"shape","id":"sh/eloj2t83","slide":1,"name":"Shape 75","bbox":[449.28,236.16,5.28,5.28]}
+{"kind":"shape","id":"sh/pg3ex0nu","slide":1,"name":"Shape 76","bbox":[461.76,233.28,5.28,5.28]}
+{"kind":"shape","id":"sh/wval87ed","slide":1,"name":"Shape 77","bbox":[464.64,248.64,5.28,5.28]}
+{"kind":"shape","id":"sh/orytsvu9","slide":1,"name":"Shape 78","bbox":[446.4,250.56,5.28,5.28]}
+{"kind":"shape","id":"sh/hcrmhk3q","slide":1,"name":"Shape 79","bbox":[455.04,244.8,5.28,5.28]}
+{"kind":"shape","id":"sh/al87ed8b","slide":1,"name":"Shape 80","bbox":[452.16,239.04,12.48,12.48]}
+{"kind":"shape","id":"sh/z61032ls","slide":1,"name":"Shape 81","bbox":[463.68,236.16,-6.72,10.56]}
+{"kind":"textbox","id":"sh/sfil0rqd","slide":1,"name":"Text 82","text":"prototype","textPreview":"prototype","textChars":9,"textLines":1,"bbox":[499.2,236.16,106.56,17.28]}
+{"kind":"shape","id":"sh/h0fepkzu","slide":1,"name":"Shape 83","bbox":[440.64,273.6,162.24,0]}
+{"kind":"shape","id":"sh/a9w3m94f","slide":1,"name":"Shape 84","bbox":[446.4,291.84,30.72,30.72]}
+{"kind":"shape","id":"sh/zupwb2hw","slide":1,"name":"Shape 85","bbox":[461.76,307.2,13.44,-13.44]}
+{"kind":"shape","id":"sh/obm58z25","slide":1,"name":"Shape 86","bbox":[456.96,303.36,5.76,5.76]}
+{"kind":"textbox","id":"sh/hwfyxobm","slide":1,"name":"Text 87","text":"spread / radius","textPreview":"spread / radius","textChars":15,"textLines":1,"bbox":[499.2,299.52,106.56,17.28]}
+{"kind":"shape","id":"sh/7u54zido","slide":1,"name":"Shape 88","bbox":[440.64,334.08,162.24,0]}
+{"kind":"shape","id":"sh/ed8bat47","slide":1,"name":"Shape 89","bbox":[446.4,358.08,7.68,21.12]}
+{"kind":"shape","id":"sh/l0rqd4vm","slide":1,"name":"Shape 90","bbox":[458.88,350.4,7.68,28.8]}
+{"kind":"shape","id":"sh/wfyxobm5","slide":1,"name":"Shape 91","bbox":[471.36,342.72,7.68,36.48]}
+{"kind":"shape","id":"sh/36hcrmhk","slide":1,"name":"Shape 92","bbox":[483.84,354.24,7.68,24.96]}
+{"kind":"textbox","id":"sh/eloj2t83","slide":1,"name":"Text 93","text":"uncertainty","textPreview":"uncertainty","textChars":11,"textLines":1,"bbox":[499.2,359.04,106.56,17.28]}
+{"kind":"shape","id":"sh/lc7u54zi","slide":1,"name":"Shape 94","bbox":[440.64,395.52,162.24,0]}
+{"kind":"shape","id":"sh/wra5gbq1","slide":1,"name":"Shape 95","bbox":[446.4,412.8,9.6,9.6]}
+{"kind":"shape","id":"sh/7adsji5s","slide":1,"name":"Shape 96","bbox":[442.56,424.32,17.28,11.52]}
+{"kind":"shape","id":"sh/epkzupwb","slide":1,"name":"Shape 97","bbox":[461.76,408,11.52,11.52]}
+{"kind":"shape","id":"sh/b6xkf6dc","slide":1,"name":"Shape 98","bbox":[456.96,421.44,24,15.36]}
+{"kind":"shape","id":"sh/il0rqd4v","slide":1,"name":"Shape 99","bbox":[480,412.8,9.6,9.6]}
+{"kind":"shape","id":"sh/tcj6tova","slide":1,"name":"Shape 100","bbox":[476.16,424.32,17.28,11.52]}
+{"kind":"textbox","id":"sh/0rqd4vmt","slide":1,"name":"Text 101","text":"support","textPreview":"support","textChars":7,"textLines":1,"bbox":[499.2,421.44,106.56,17.28]}
+{"kind":"shape","id":"sh/byhgn29g","slide":1,"name":"Shape 102","bbox":[440.64,456,162.24,0]}
+{"kind":"shape","id":"sh/idonyd0z","slide":1,"name":"Shape 103","bbox":[449.28,475.2,28.8,28.8]}
+{"kind":"shape","id":"sh/t47y1kre","slide":1,"name":"Shape 104","bbox":[454.08,480,17.28,15.36]}
+{"kind":"textbox","id":"sh/0je9cvix","slide":1,"name":"Text 105","text":"!","textPreview":"!","textChars":1,"textLines":1,"bbox":[454.08,481.92,17.28,12.48]}
+{"kind":"textbox","id":"sh/bulwval8","slide":1,"name":"Text 106","text":"label\nmissingness","textPreview":"label | missingness","textChars":17,"textLines":2,"bbox":[499.2,474.24,106.56,30.72]}
+{"kind":"shape","id":"sh/i9s36hcr","slide":1,"name":"Shape 107","bbox":[630.72,181.44,183.36,340.8]}
+{"kind":"textbox","id":"sh/w3m94fu1","slide":1,"name":"Text 108","text":"Exported geometry","textPreview":"Exported geometry","textChars":17,"textLines":1,"bbox":[643.2,192.96,158.4,21.12]}
+{"kind":"textbox","id":"sh/loj2t83i","slide":1,"name":"Text 109","text":"d₍geo₎ matrix","textPreview":"d₍geo₎ matrix","textChars":13,"textLines":1,"bbox":[675.84,227.52,130.56,17.28]}
+{"kind":"shape","id":"sh/ex0nuxc3","slide":1,"name":"Shape 110","bbox":[667.2,252.48,17.28,17.28]}
+{"kind":"shape","id":"sh/3itgfmlk","slide":1,"name":"Shape 111","bbox":[684.48,252.48,17.28,17.28]}
+{"kind":"shape","id":"sh/wb2hwfyx","slide":1,"name":"Shape 112","bbox":[701.76,252.48,17.28,17.28]}
+{"kind":"shape","id":"sh/lwval87e","slide":1,"name":"Shape 113","bbox":[719.04,252.48,17.28,17.28]}
+{"kind":"shape","id":"sh/e9cvixcz","slide":1,"name":"Shape 114","bbox":[736.32,252.48,17.28,17.28]}
+{"kind":"shape","id":"sh/3q5o7qpg","slide":1,"name":"Shape 115","bbox":[667.2,269.76,17.28,17.28]}
+{"kind":"shape","id":"sh/sneloj2t","slide":1,"name":"Shape 116","bbox":[684.48,269.76,17.28,17.28]}
+{"kind":"shape","id":"sh/l87ed8ba","slide":1,"name":"Shape 117","bbox":[701.76,269.76,17.28,17.28]}
+{"kind":"shape","id":"sh/l0rqd4vm","slide":1,"name":"Shape 118","bbox":[719.04,269.76,17.28,17.28]}
+{"kind":"shape","id":"sh/wfyxobm5","slide":1,"name":"Shape 119","bbox":[736.32,269.76,17.28,17.28]}
+{"kind":"shape","id":"sh/7u54zido","slide":1,"name":"Shape 120","bbox":[667.2,287.04,17.28,17.28]}
+{"kind":"shape","id":"sh/ed8bat47","slide":1,"name":"Shape 121","bbox":[684.48,287.04,17.28,17.28]}
+{"kind":"shape","id":"sh/lc7u54zi","slide":1,"name":"Shape 122","bbox":[701.76,287.04,17.28,17.28]}
+{"kind":"shape","id":"sh/wra5gbq1","slide":1,"name":"Shape 123","bbox":[719.04,287.04,17.28,17.28]}
+{"kind":"shape","id":"sh/36hcrmhk","slide":1,"name":"Shape 124","bbox":[736.32,287.04,17.28,17.28]}
+{"kind":"shape","id":"sh/eloj2t83","slide":1,"name":"Shape 125","bbox":[667.2,304.32,17.28,17.28]}
+{"kind":"shape","id":"sh/pg3ex0nu","slide":1,"name":"Shape 126","bbox":[684.48,304.32,17.28,17.28]}
+{"kind":"shape","id":"sh/wval87ed","slide":1,"name":"Shape 127","bbox":[701.76,304.32,17.28,17.28]}
+{"kind":"shape","id":"sh/6xkf6dcb","slide":1,"name":"Shape 128","bbox":[719.04,304.32,17.28,17.28]}
+{"kind":"shape","id":"sh/zed8v6ps","slide":1,"name":"Shape 129","bbox":[736.32,304.32,17.28,17.28]}
+{"kind":"shape","id":"sh/oza1gvy9","slide":1,"name":"Shape 130","bbox":[667.2,321.6,17.28,17.28]}
+{"kind":"shape","id":"sh/hk3q5o7q","slide":1,"name":"Shape 131","bbox":[684.48,321.6,17.28,17.28]}
+{"kind":"shape","id":"sh/65wjudg7","slide":1,"name":"Shape 132","bbox":[701.76,321.6,17.28,17.28]}
+{"kind":"shape","id":"sh/zqtcj6to","slide":1,"name":"Shape 133","bbox":[719.04,321.6,17.28,17.28]}
+{"kind":"shape","id":"sh/obm58z25","slide":1,"name":"Shape 134","bbox":[736.32,321.6,17.28,17.28]}
+{"kind":"shape","id":"sh/hwfyxobm","slide":1,"name":"Shape 135","bbox":[761.28,252.48,7.68,86.4]}
+{"kind":"shape","id":"sh/a9w3m94f","slide":1,"name":"Shape 136","bbox":[761.28,309.5,7.68,29.38]}
+{"kind":"textbox","id":"sh/zupwb2hw","slide":1,"name":"Text 137","text":"geometry graph A","textPreview":"geometry graph A","textChars":16,"textLines":1,"bbox":[671.04,350.4,137.28,17.28]}
+{"kind":"shape","id":"sh/nyd0z610","slide":1,"name":"Shape 138","bbox":[675.84,406.08,26.88,-32.64]}
+{"kind":"shape","id":"sh/udg7adsj","slide":1,"name":"Shape 139","bbox":[702.72,373.44,32.64,32.64]}
+{"kind":"shape","id":"sh/54zidony","slide":1,"name":"Shape 140","bbox":[735.36,406.08,29.76,-28.8]}
+{"kind":"shape","id":"sh/cj6tovah","slide":1,"name":"Shape 141","bbox":[765.12,377.28,20.16,34.56]}
+{"kind":"shape","id":"sh/nap4r65w","slide":1,"name":"Shape 142","bbox":[675.84,406.08,59.52,0]}
+{"kind":"shape","id":"sh/upwb2hwf","slide":1,"name":"Shape 143","bbox":[702.72,373.44,62.4,3.84]}
+{"kind":"shape","id":"sh/5gbq1ory","slide":1,"name":"Shape 144","bbox":[670.08,400.32,11.52,11.52]}
+{"kind":"shape","id":"sh/cvixczed","slide":1,"name":"Shape 145","bbox":[696.96,367.68,11.52,11.52]}
+{"kind":"shape","id":"sh/jm1cfa9w","slide":1,"name":"Shape 146","bbox":[729.6,400.32,11.52,11.52]}
+{"kind":"shape","id":"sh/u18jqh0f","slide":1,"name":"Shape 147","bbox":[759.36,371.52,11.52,11.52]}
+{"kind":"shape","id":"sh/47y1kre1","slide":1,"name":"Shape 148","bbox":[779.52,406.08,11.52,11.52]}
+{"kind":"shape","id":"sh/tsvu9kni","slide":1,"name":"Shape 149","bbox":[648,480.96,55.68,24]}
+{"kind":"textbox","id":"sh/m1cfa9w3","slide":1,"name":"Text 150","text":"novelty","textPreview":"novelty","textChars":7,"textLines":1,"bbox":[648,484.8,55.68,13.44]}
+{"kind":"shape","id":"sh/bm58z25k","slide":1,"name":"Shape 151","bbox":[717.12,480.96,88.32,24]}
+{"kind":"textbox","id":"sh/4vmtwra5","slide":1,"name":"Text 152","text":"coverage deficit","textPreview":"coverage deficit","textChars":16,"textLines":1,"bbox":[717.12,484.8,88.32,13.44]}
+{"kind":"shape","id":"sh/tgfmlkjm","slide":1,"name":"Shape 153","bbox":[451.2,543.36,340.8,35.52]}
+{"kind":"textbox","id":"sh/mp0bi9s3","slide":1,"name":"Text 154","text":"Geometry reveals conflict and tail-risk structure","textPreview":"Geometry reveals conflict and tail-risk structure","textChars":49,"textLines":1,"bbox":[453.12,551.04,336.96,17.28]}
+{"kind":"shape","id":"sh/bat47y1k","slide":1,"name":"Shape 155","bbox":[537.6,586.56,172.8,26.88]}
+{"kind":"textbox","id":"sh/4nap4r65","slide":1,"name":"Text 156","text":"Reusable geometry interface","textPreview":"Reusable geometry interface","textChars":27,"textLines":1,"bbox":[537.6,592.32,172.8,13.44]}
+{"kind":"shape","id":"sh/t83itgfm","slide":1,"name":"Shape 157","bbox":[904.32,332.16,78.72,69.12]}
+{"kind":"textbox","id":"sh/xs72x4na","slide":1,"name":"Text 158","text":"Exported\ngeometry\nobject","textPreview":"Exported | geometry | object","textChars":24,"textLines":3,"bbox":[907.2,341.76,72.96,43.2]}
+{"kind":"shape","id":"sh/87ed8bat","slide":1,"name":"Shape 159","bbox":[981.12,351.36,40.32,-121.92]}
+{"kind":"shape","id":"sh/fmlkjm1c","slide":1,"name":"Shape 160","bbox":[981.12,366.72,40.32,0]}
+{"kind":"shape","id":"sh/q1orytsv","slide":1,"name":"Shape 161","bbox":[981.12,383.04,40.32,124.8]}
+{"kind":"shape","id":"sh/1gvy90je","slide":1,"name":"Shape 162","bbox":[1019.52,176.64,213.12,132.48]}
+{"kind":"shape","id":"sh/8z25kb6x","slide":1,"name":"Shape 163","bbox":[1032.96,192.96,21.12,21.12]}
+{"kind":"shape","id":"sh/je9cvixc","slide":1,"name":"Shape 164","bbox":[1049.28,209.28,13.44,13.44]}
+{"kind":"textbox","id":"sh/qtcj6tov","slide":1,"name":"Text 165","text":"Conflict diagnosis","textPreview":"Conflict diagnosis","textChars":18,"textLines":1,"bbox":[1079.04,191.04,141.12,26.88]}
+{"kind":"textbox","id":"sh/xczed8v6","slide":1,"name":"Text 166","text":"• update conflict","textPreview":"• update conflict","textChars":17,"textLines":1,"bbox":[1079.04,230.4,143.04,15.36]}
+{"kind":"textbox","id":"sh/8v6psfil","slide":1,"name":"Text 167","text":"• client risk","textPreview":"• client risk","textChars":13,"textLines":1,"bbox":[1079.04,247.68,143.04,15.36]}
+{"kind":"textbox","id":"sh/25kb6xkf","slide":1,"name":"Text 168","text":"• negative transfer","textPreview":"• negative transfer","textChars":19,"textLines":1,"bbox":[1079.04,264.96,143.04,15.36]}
+{"kind":"shape","id":"sh/rqd4vmtw","slide":1,"name":"Shape 169","bbox":[1019.52,328.32,213.12,132.48]}
+{"kind":"shape","id":"sh/kb6xkf6d","slide":1,"name":"Shape 170","bbox":[1032.96,342.72,30.72,30.72]}
+{"kind":"textbox","id":"sh/9w3m94fu","slide":1,"name":"Text 171","text":"✓","textPreview":"✓","textChars":1,"textLines":1,"bbox":[1032.96,346.56,30.72,17.28]}
+{"kind":"textbox","id":"sh/2t83itgf","slide":1,"name":"Text 172","text":"Training-time control","textPreview":"Training-time control","textChars":21,"textLines":1,"bbox":[1079.04,342.72,141.12,26.88]}
+{"kind":"textbox","id":"sh/re1w7mp0","slide":1,"name":"Text 173","text":"• robust aggregation","textPreview":"• robust aggregation","textChars":20,"textLines":1,"bbox":[1079.04,382.08,143.04,15.36]}
+{"kind":"textbox","id":"sh/kzupwb2h","slide":1,"name":"Text 174","text":"• active sparse communication","textPreview":"• active sparse communication","textChars":29,"textLines":1,"bbox":[1079.04,399.36,143.04,15.36]}
+{"kind":"textbox","id":"sh/9knih4by","slide":1,"name":"Text 175","text":"• rare-mode protection","textPreview":"• rare-mode protection","textChars":22,"textLines":1,"bbox":[1079.04,416.64,143.04,15.36]}
+{"kind":"shape","id":"sh/2p8nqxs7","slide":1,"name":"Shape 176","bbox":[1019.52,478.08,213.12,132.48]}
+{"kind":"shape","id":"sh/ra5gbq1o","slide":1,"name":"Shape 177","bbox":[1034.88,493.44,26.88,30.72]}
+{"kind":"shape","id":"sh/v6psfil0","slide":1,"name":"Shape 178","bbox":[1038.72,487.68,19.2,9.6]}
+{"kind":"textbox","id":"sh/2lszqtcj","slide":1,"name":"Text 179","text":"✓","textPreview":"✓","textChars":1,"textLines":1,"bbox":[1036.8,497.28,21.12,9.6]}
+{"kind":"shape","id":"sh/d8bat47y","slide":1,"name":"Shape 180","bbox":[1040.64,511.68,15.36,0]}
+{"kind":"textbox","id":"sh/knih4byh","slide":1,"name":"Text 181","text":"FedRisk validation","textPreview":"FedRisk validation","textChars":18,"textLines":1,"bbox":[1079.04,492.48,141.12,26.88]}
+{"kind":"textbox","id":"sh/vu9knih4","slide":1,"name":"Text 182","text":"• frozen geometry","textPreview":"• frozen geometry","textChars":17,"textLines":1,"bbox":[1079.04,531.84,143.04,15.36]}
+{"kind":"textbox","id":"sh/29gr2p8n","slide":1,"name":"Text 183","text":"• coverage repair","textPreview":"• coverage repair","textChars":17,"textLines":1,"bbox":[1079.04,549.12,143.04,15.36]}
+{"kind":"textbox","id":"sh/d0z61032","slide":1,"name":"Text 184","text":"• set-size cost reported","textPreview":"• set-size cost reported","textChars":24,"textLines":1,"bbox":[1079.04,566.4,143.04,15.36]}
+{"kind":"shape","id":"sh/kf6dcbul","slide":1,"name":"Shape 185","bbox":[24,635.52,1231.68,59.52]}
+{"kind":"textbox","id":"sh/vixczed8","slide":1,"name":"Text 186","text":"Main claim: worst-client reliability and tail-risk control, not universal average-accuracy dominance","textPreview":"Main claim: worst-client reliability and tail-risk control, not universal average-accuracy dominance","textChars":100,"textLines":1,"bbox":[48,647.04,1184.64,19.2]}
+{"kind":"textbox","id":"sh/2x4nap4r","slide":1,"name":"Text 187","text":"FedRisk is downstream validation; diagnostics and training control are the primary FedGeo actionability tests.","textPreview":"FedRisk is downstream validation; diagnostics and training control are the primary FedGeo actionability tests.","textChars":110,"textLines":1,"bbox":[48,670.08,1184.64,17.28]}
+{"kind":"notes","id":"nt/2x4nap4r","slide":1,"text":"All figure components are editable PowerPoint text boxes, lines, and native shapes. No rasterized AI image is used as the figure content."}

@@ -1,0 +1,24 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Local datasets and generated experiment outputs are intentionally excluded.
+data/
+data_medmnist/
+results/
+tmp/
+
+# Local submission bundles and heavyweight generated artifacts.
+paper/nn_submission/submission_upload/
+paper/nn_submission/submission_upload.zip
+paper/nn_submission/final_pdfs/
+paper/nn_submission/render_check/
+paper/nn_submission/*.aux
+paper/nn_submission/*.bbl
+paper/nn_submission/*.blg
+paper/nn_submission/*.log
+paper/nn_submission/pdf_text_check.txt
+paper/nn_submission/page_*_text.txt

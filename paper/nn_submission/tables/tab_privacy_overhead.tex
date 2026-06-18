@@ -1,0 +1,11 @@
+\tablefontsize
+\begin{tabular}{p{0.22\linewidth}p{0.33\linewidth}p{0.33\linewidth}}
+\toprule
+Artifact & Potential leakage/overhead & Mitigation used or compatible \\
+\midrule
+Class prototypes & Reveal coarse class-conditional feature means; size $O(MCD)$ & Export only features, not images; compatible with secure aggregation, quantization, and DP noise \\
+Diagonal variances/radii & Reveal class spread and domain diversity; size $O(MCD)$ for variance & Optional diagonal-only statistics; can be clipped/noised or updated less frequently \\
+Label histograms/counts & Reveal class support and missing classes; size $O(MC)$ & Can be bucketed, smoothed, or protected by secure aggregation/DP counts \\
+Geometry graph/scores & Reveal relative client similarity; size $O(M^2)$ and $O(M)$ & Share only server-side or release graph variants with coarse thresholds \\
+\bottomrule
+\end{tabular}

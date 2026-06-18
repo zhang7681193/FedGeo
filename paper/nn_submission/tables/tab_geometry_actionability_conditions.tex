@@ -1,0 +1,17 @@
+\tablefontsize
+\begingroup
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}p{0.13\linewidth}p{0.18\linewidth}rrrrp{0.13\linewidth}p{0.22\linewidth}@{}}
+\toprule
+Dataset & Setting & Geo-conf. & Risk-sig. & $\Delta$Mean & $\Delta$Risk & Status & Boundary readout \\
+\midrule
+PACS & active-sparse domain shift & 0.6850 & 0.3753 & 0.0066 & -0.0887 & strong support & fits geometry-control setting \\
+PACS+FedBN & strong local-normalization baseline & 0.5699 & -0.2755 & 0.0068 & 0.0021 & boundary & orientation required; baseline-saturated; low tail leverage \\
+OfficeHome & lossless oriented sparse FedBN & 0.6583 & 0.6182 & 0.0000 & 0.0000 & boundary & active sparsity degenerate; low tail leverage \\
+OfficeCaltech & oriented geometry communication & 0.6698 & -0.4777 & 0.0549 & -0.0583 & strong support & orientation required \\
+DomainNetMini & action-gated multi-domain tail stress & -0.5805 & 0.2858 & -0.0006 & -0.0489 & gated support & geometry-conflict mismatch; active sparsity degenerate \\
+BloodMNIST & floor-constrained medical label skew & 0.4817 & 0.2232 & 0.0042 & -0.0062 & weak support & fits geometry-control setting \\
+CIFAR-100 & low-capacity label skew & 0.2729 & 0.2284 & -0.0160 & 0.0009 & boundary & near-floor representation \\
+\bottomrule
+\end{tabular}
+\endgroup

@@ -1,0 +1,1131 @@
+﻿\documentclass[10pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{url}
+\usepackage[round,authoryear]{natbib}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage{xspace}
+
+\setmainfont{Times New Roman}
+\setsansfont{Arial}
+\setmonofont{Consolas}
+
+\graphicspath{{figures/}}
+
+\newcommand{\method}{FedGeo\xspace}
+\newcommand{\riskmethod}{FedRisk\xspace}
+\newcommand{\signature}{ClientVisualSignature\xspace}
+\newcommand{\tablefontsize}{\scriptsize}
+
+\pagestyle{plain}
+
+\begin{document}
+
+\title{\method: Client Neural Representation Geometry for Robust and Reliable Federated Visual Learning}
+
+\author{
+Leyuan Zhang\\
+Department of Computer Science, Durham University, Durham, United Kingdom\\
+\texttt{leyuan.zhang@durham.ac.uk}
+\and
+Yang Long\thanks{Corresponding author.}\\
+Department of Computer Science, Durham University, Durham, United Kingdom\\
+\texttt{yang.long@durham.ac.uk}
+}
+\date{}
+
+\maketitle
+
+\begin{abstract}
+Federated neural networks can fail unevenly across heterogeneous clients: average accuracy may remain acceptable while minority clients suffer update conflict, negative transfer, and poor reliability.
+We ask whether class-conditional neural representation geometry is a predictive and actionable object for these failures in federated visual learning.
+\method represents each client by prototypes, variances, feature radii, uncertainty statistics, counts, and label histograms; the exported signatures induce a geometry distance, graph, novelty score, and coverage-deficit score.
+The same object is tested for update-conflict diagnosis, robust training with active sparse communication, and downstream reliability validation.
+Across domain-shift, label-skew, large-class, medical, CLIP-feature, and reliability settings, the strongest evidence is worst-client reliability rather than universal average-accuracy dominance.
+On PACS with unfrozen ResNet18, 10 FL rounds, and active sparse communication, a ten-seed FedAvg comparison reduces worst-client risk by 4.49 points while using about 32.7 percent active communication; worst-client risk and update conflict improve in all ten paired seeds, and mean accuracy improves by 0.90 points.
+OfficeCaltech supplies a second ten-seed domain-shift support row, and a frozen CLIP ViT-B/16 audit reports correlations of 0.3879 between $d_{\mathrm{geo}}$ and update conflict and 0.7585 between $d_{\mathrm{geo}}$ and client risk.
+FedBN is treated as a strong dense local-normalization baseline, while FedGeo is evaluated as a sparse robustness and reliability interface complementary to local normalization.
+\riskmethod consumes frozen FedGeo geometry plus raw logits/features as downstream validation, reducing worst-client conformal coverage gaps with set-size costs explicitly reported.
+\end{abstract}
+
+\noindent\textbf{Keywords:}
+Federated learning; client heterogeneity; representation geometry; robust learning; visual learning; conformal prediction.
+\vspace{1em}
+
+\section{Introduction}
+
+Federated learning (FL) enables multiple clients to train a shared neural network without directly pooling private data \citep{mcmahan2017communication,kairouz2021advances}.
+The motivating privacy and ownership constraints are especially relevant for domains such as medical imaging, mobile perception, autonomous sensing, and distributed visual analytics \citep{kairouz2021advances,yang2023medmnist}.
+Yet the standard evaluation habit in FL, namely reporting a single averaged test accuracy, can hide the main failure mode of a federated neural learning system; this concern is closely related to agnostic and fairness-oriented FL objectives that emphasize tail-client performance \citep{mohri2019agnostic,li2020qffl}.
+One client may observe sketches, another real photographs, another low-resolution product images, and another a rare class mixture.
+The global model can look acceptable on average while a minority client suffers update conflict, negative transfer, poor calibration, or severe coverage loss.
+
+The central claim of this paper is that such failures are not arbitrary.
+They are partly governed by the geometry of client neural representations.
+Label histograms and sample counts are important, but they do not capture whether two clients observe visually compatible versions of the same class, a distinction made visible by domain-generalization and multi-domain visual benchmarks such as PACS, OfficeHome, and DomainNet \citep{li2017deeper,venkateswara2017deep,peng2019moment}.
+Two clients can both contain class ``dog'' while one contains cartoon-like drawings and the other contains natural photographs.
+Conversely, two clients can have different labels but compatible low-level visual statistics and update directions.
+This motivates the hypothesis tested here:
+\emph{client class-conditional visual distribution geometry predicts update conflict, client drift, negative transfer, worst-client risk, and minority-domain underperformance.}
+
+\method operationalizes this hypothesis as a reusable neural representation geometry object for robust federated visual learning, not as a single aggregation recipe.
+For a model $f_\theta(x)=g_\theta(h_\theta(x))$, where $h_\theta$ is a visual feature map, \method represents each client by a class-conditional signature containing prototypes, diagonal variances, feature radii, uncertainty statistics, class counts, and a label histogram.
+Distances between signatures combine prototype discrepancy, covariance discrepancy, radius mismatch, uncertainty mismatch, label distribution shift, and missing-class penalties; the prototype component connects to federated prototype learning, while the added spread and support terms are designed to capture visual heterogeneity beyond class means \citep{tan2022fedproto}.
+The result is a geometry distance matrix and a row-normalized client graph that can be used for diagnosis or for training-time control.
+
+This design intentionally separates the scientific question from any one optimizer or communication rule.
+The named FedGeo variants are tests of the same object.
+FedGeo-Diag keeps training unchanged and asks whether geometry predicts update conflict and client risk.
+FedGeo-Agg, FedGeo-Comm, FedGeo-Fair, and FedGeo-Full then ask whether the same object can be used for robust weighting, active sparse routing, and rare-mode protection without turning the paper into an average-accuracy leaderboard.
+The protocol exports geometry artifacts so that training, communication, and reliability tests are all driven by the same visual distribution object.
+
+The same geometry object also enables a downstream reliability validation.
+\riskmethod consumes \method geometry and per-sample raw logits/features to evaluate client-wise calibration, conformal coverage, selective risk, and worst-client reliability, building on the known calibration failures of neural networks and conformal prediction as a distribution-free coverage framework \citep{guo2017calibration,vovk2005algorithmic,romano2020classification}.
+Its main method, risk-capped targeted geometry conformal prediction, starts from local conformal prediction and expands thresholds only for clients whose local calibration appears suspiciously weak under geometry and risk evidence.
+It therefore tests whether visual geometry is actionable for reliability control, not only descriptive of training heterogeneity.
+
+We therefore evaluate \method as a reliability-oriented geometry interface, with mean accuracy reported as an important secondary constraint.
+Some settings show a mean-accuracy cost, some label-skew settings are boundary cases, and some support rows favor sparse baselines on one metric.
+The paper makes one focused claim: class-conditional client neural representation geometry is a predictive and actionable object for explaining update conflict and controlling worst-client failure in federated visual learning.
+The contributions are:
+\begin{itemize}
+    \item \textbf{A client neural representation geometry object.} We introduce \signature, a class-conditional representation of client visual distributions that extends prototypes with spread, radius, uncertainty, sample support, and label structure.
+    \item \textbf{Theory-guided robust control.} We connect this signature to transport-style update mismatch, graph bias--variance, margin risk, gated control, sparse budget allocation, and fixed-budget reliability repair, then use the same object for diagnosis, active sparse routing, and tail-client protection.
+    \item \textbf{Reliability-oriented validation across settings.} We evaluate across domain-shift, label-skew, large-class, medical, CLIP-feature, and reliability settings with strong FL baselines, FedBN compatibility, signature ablations, privacy/noise checks, and downstream \riskmethod validation, while treating worst-client reliability rather than universal average accuracy as the central evidence.
+\end{itemize}
+Figure~\ref{fig:fedgeo-pipeline} summarizes this organization: one exported geometry object is tested through diagnostics, training-time controls, and downstream reliability, rather than through unrelated add-on modules.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fedgeo_pipeline_ppt_final.png}
+\caption{FedGeo overview. The paper centers on one exported client visual-geometry object rather than a collection of unrelated heuristics. Average metrics can hide tail-client failure; class-conditional client signatures turn local visual representations into geometry distances, graphs, novelty, and coverage-deficit scores; and the same frozen geometry object is then tested through conflict diagnosis, training-time control, and downstream FedRisk reliability validation.}
+\label{fig:fedgeo-pipeline}
+\end{figure*}
+
+\section{Related Work}
+
+\subsection{Federated Learning Under Heterogeneity}
+
+FedAvg is the canonical baseline for decentralized model training with local updates and server aggregation \citep{mcmahan2017communication}.
+The broader FL literature studies optimization instability, statistical heterogeneity, personalization, communication constraints, and privacy risks \citep{kairouz2021advances}.
+FedProx adds a proximal term to stabilize local optimization under heterogeneous clients \citep{li2020federated}, while SCAFFOLD uses control variates to reduce client drift \citep{karimireddy2020scaffold}.
+FedBN keeps batch-normalization statistics client-local to address feature-shift non-IID clients \citep{li2021fedbn}.
+FedAdam belongs to the adaptive federated optimization family that uses server-side adaptive updates \citep{reddi2021adaptive}.
+Fairness-oriented FL methods such as agnostic FL and q-FFL address worst-client or distributionally robust objectives \citep{mohri2019agnostic,li2020qffl}.
+These methods motivate our focus on tail-client risk, but they usually do not ask whether visual representation geometry itself predicts the clients that become harmful or harmed.
+
+\subsection{Visual Domain Shift}
+
+Visual benchmarks such as PACS, OfficeHome, and DomainNet expose shifts across art styles, real images, sketches, products, and other acquisition domains \citep{li2017deeper,venkateswara2017deep,peng2019moment}.
+In centralized domain generalization, domains are typically pooled during training and used to test out-of-domain generalization.
+In FL, domains naturally become clients, and the training protocol introduces additional structure: updates, aggregation, communication budgets, and per-client reliability.
+\method treats the domain shift as a federated geometry problem: the relevant object is not only whether a domain differs from another, but whether its class-conditional feature geometry predicts update conflict and worst-client risk.
+
+\subsection{Prototypes and Representation Geometry}
+
+Prototype-based learning has a long history in metric learning, few-shot learning, and federated representation sharing.
+FedProto uses class prototypes to mitigate heterogeneity across clients \citep{tan2022fedproto}.
+Recent FedRG work also studies representation geometry in FL, but for a different failure mode: identifying noisy labels or noisy clients through label-agnostic spherical representations and mixture modeling \citep{wen2026fedrg}.
+\method uses prototypes but does not stop there.
+It augments them with diagonal variance, radius, uncertainty, counts, and label histograms, and then exports the full signature as a reusable interface.
+This lets us ask separate questions: whether prototypes alone explain failures, whether covariance or uncertainty adds information, whether missing labels create geometry gaps, and whether the resulting graph is useful to downstream reliability methods.
+Thus, FedRG is a relevant representation-geometry neighbor, while \method targets visual client heterogeneity, update conflict, active sparse communication, worst-client risk, and downstream conformal reliability rather than noisy-annotation filtering.
+The FedGeo acronym has also appeared in privacy-preserving next-location prediction \citep{park2023fedgeo}; that geospatial mobility task is unrelated to the visual representation-geometry framework studied here.
+
+\subsection{Communication-Efficient FL}
+
+Sparse and compressed updates are widely used to reduce communication in distributed learning and FL \citep{lin2018deep,sattler2019robust}.
+Top-$k$ and utility-only sparse methods transmit coordinates with large update magnitude or utility, following the broad sparse-gradient compression principle \citep{lin2018deep}.
+FedGeo-Comm differs by making the budget client-aware: clients that are visually novel or poorly covered can receive more active coordinates, while low-utility or high-privacy-risk coordinates can be suppressed.
+Because frozen backbones can make nominal sparsity misleading, we report both all-parameter communication and active-coordinate coverage.
+
+\subsection{Calibration and Conformal Reliability}
+
+Neural networks can be miscalibrated even when accurate \citep{guo2017calibration}.
+Conformal prediction provides coverage guarantees by calibrating nonconformity scores on held-out data \citep{vovk2005algorithmic,romano2020classification}.
+Federated conformal prediction is challenging because client calibration sets can be small and non-exchangeable.
+\riskmethod uses FedGeo geometry to identify clients whose local conformal thresholds are unreliable and to expand them under explicit set-size caps.
+This turns geometry from a training diagnostic into a reliability-control signal.
+
+\section{Problem Formulation}
+
+We consider $M$ clients.
+Client $i$ has local data $\mathcal{D}_i=\{(x_n,y_n)\}_{n=1}^{N_i}$ sampled from a client-specific visual distribution $P_i(X,Y)$.
+At round $t$, the server holds parameters $\theta^t$ and selected clients run local training to produce updates $\Delta_i^t$.
+The server aggregates updates into $\theta^{t+1}$.
+The model is decomposed as $f_\theta(x)=g_\theta(h_\theta(x))$, where $h_\theta$ is the visual feature map used for geometry.
+
+We measure three kinds of failure.
+First, update conflict measures whether clients produce incompatible update directions.
+Second, client drift measures how far local parameters move from the global model.
+Third, client risk measures the gap between a client's performance and the federation's desired robust behavior.
+In experiments, worst-client risk is computed from the per-client accuracy distribution and accuracy-drop diagnostics, while \riskmethod additionally measures conformal coverage gaps and calibration errors.
+
+The scientific question is whether a geometry object computed from client visual features can explain and control these failures.
+The geometry must satisfy four requirements:
+\begin{enumerate}
+    \item It must be class-conditional, because visual shifts differ by class.
+    \item It must include uncertainty or spread, because a prototype alone cannot represent multi-modal or diffuse client distributions.
+    \item It must handle missing classes, because label-skew clients often observe only a subset of classes.
+    \item It must be exportable, because diagnostics, training controls, and reliability validation should share the same visual geometry rather than use incompatible proxies.
+\end{enumerate}
+
+\section{Client Neural Representation Geometry}
+
+\subsection{Client Visual Signature}
+
+For each client $i$, class $c$, and round $t$, \method extracts features $z=h_{\theta^t}(x)$ on a signature subset.
+The subset can be the local evaluation set, a calibration split, or a designated held-out signature split.
+For the set $\mathcal{Z}_{ic}^t=\{h_{\theta^t}(x):(x,y)\in\mathcal{D}_i, y=c\}$, the prototype is
+\begin{equation}
+p_{ic}^t = \frac{1}{n_{ic}}\sum_{z\in \mathcal{Z}_{ic}^t} z.
+\end{equation}
+The diagonal variance is computed coordinate-wise.
+The radius is the mean Euclidean distance from samples to the class prototype.
+The uncertainty statistic is computed from model predictive uncertainty on the same samples.
+The full signature is:
+\begin{equation}
+\mathcal{S}_i^t =
+\{i,t,\{p_{ic}\},\{\sigma^2_{ic}\},\{r_{ic}\},\{u_{ic}\},\{n_{ic}\},\ell_i\},
+\end{equation}
+where $\ell_i$ is the label histogram.
+
+The implementation exports this object as a Python dictionary containing `client\_id', `round\_id', `prototypes', `variances', `radii', `uncertainties', `counts', and `label\_histogram'.
+This literal format is part of the protocol, so downstream modules such as FedAdapterManifold and \riskmethod can consume it without importing training code.
+
+\subsection{Geometry Distance}
+
+For clients $i$ and $j$, let $\mathcal{C}_i$ and $\mathcal{C}_j$ be the classes observed in their signatures and let $\mathcal{C}_{ij}=\mathcal{C}_i\cap \mathcal{C}_j$.
+If the intersection is non-empty, \method computes:
+\begin{align}
+d_{\mathrm{proto}}(i,j) &= \mathrm{mean}_{c \in \mathcal{C}_{ij}}\|p_{ic}-p_{jc}\|_2,\\
+d_{\mathrm{cov}}(i,j) &= \mathrm{mean}_{c \in \mathcal{C}_{ij}}\|\sigma^2_{ic}-\sigma^2_{jc}\|_1,\\
+d_{\mathrm{radius}}(i,j) &= \mathrm{mean}_{c \in \mathcal{C}_{ij}}|r_{ic}-r_{jc}|,\\
+d_{\mathrm{unc}}(i,j) &= \mathrm{mean}_{c \in \mathcal{C}_{ij}}|u_{ic}-u_{jc}|,\\
+d_{\mathrm{label}}(i,j) &= \|\bar{\ell}_i-\bar{\ell}_j\|_1,\\
+d_{\mathrm{missing}}(i,j) &= 1-\frac{|\mathcal{C}_{ij}|}{|\mathcal{C}_i \cup \mathcal{C}_j|}.
+\end{align}
+If two clients share no observed class, the class-conditional terms are assigned a controlled missing-class penalty rather than being treated as zero distance.
+The total geometry distance is:
+\begin{equation}
+\begin{aligned}
+d_{\mathrm{geo}}(i,j)
+={}&
+w_p d_{\mathrm{proto}}
++w_v d_{\mathrm{cov}}
++w_r d_{\mathrm{radius}}\\
+&+w_u d_{\mathrm{unc}}
++w_l d_{\mathrm{label}}
++w_m d_{\mathrm{missing}}.
+\end{aligned}
+\end{equation}
+Weights are configured in YAML and can be ablated without changing the signature format.
+
+\subsection{Normalization and Missing-Class Handling}
+
+The distance terms have different units: prototype distances are in feature space, covariance distances accumulate coordinate-wise spread, label distances are histogram distances, and missing-class penalties are bounded ratios.
+FedGeo therefore normalizes distance components before taking the weighted sum.
+This keeps one term, such as high-dimensional covariance, from dominating merely because of scale.
+The normalization is computed from the current round's client-pair statistics and is applied consistently to all client pairs in that round.
+The exported component distances are retained for diagnostics, while the weighted $d_{\mathrm{geo}}$ is used for graph construction and control.
+
+Missing classes are treated as information, not as absent data.
+If clients do not share a class, their prototype distance for that class cannot be computed, but the lack of overlap is itself a source of heterogeneity.
+The missing-class term therefore penalizes low overlap between observed class sets.
+This distinction is important in label-skew FL.
+Without it, two clients with disjoint labels could appear geometrically close simply because no class-conditional prototype comparison was available.
+Conversely, two clients with small label overlap but very similar shared-class geometry are not forced to be maximally distant; the final distance balances shared visual similarity and missing support.
+
+\subsection{Geometry Graph}
+
+The geometry graph is a row-normalized kernel over distances:
+\begin{equation}
+A_{ij} =
+\frac{\exp(-d_{\mathrm{geo}}(i,j)/\tau)}
+{\sum_{k \ne i}\exp(-d_{\mathrm{geo}}(i,k)/\tau)}.
+\end{equation}
+The diagonal can be masked when using the graph for client-neighbor reasoning.
+Small $\tau$ emphasizes nearest geometry neighbors; larger $\tau$ produces smoother client neighborhoods.
+The graph is exported each round and is used by aggregation, diagnostics, and reliability modules.
+
+\subsection{Novelty and Coverage Deficit}
+
+Geometry novelty measures how isolated a client is in the geometry graph.
+In implementation, novelty is derived from the client's mean geometry distance to its closest or graph-weighted neighbors.
+Coverage deficit measures whether a client's class-conditional modes are poorly represented by the federation.
+It combines missing-class structure, low neighbor support, and large geometry distance to the closest compatible clients.
+Both quantities are exported as per-client CSV files.
+They are deliberately simple scalar summaries so they can be reused by separate methods without reimplementing the full geometry module.
+
+\subsection{Why Geometry Can Predict Conflict}
+
+The geometry metrics are not intended as arbitrary features.
+They follow from a simple stability argument.
+All statements below are round-wise for a fixed representation $h_\theta$; they are local explanatory bounds, not global convergence guarantees.
+
+\paragraph{Assumption 1 (local representation regularity).}
+For each class $c$, let $\phi_c(z)=\nabla_\theta\ell(g_\theta(z),c)$ be the per-sample parameter-gradient map in feature space.
+On the feature support used to form signatures, assume $\phi_c$ is $L_h$-Lipschitz, $\|\phi_c(z)\|\le G_{\max}$, and the signed margin function is $L_m$-Lipschitz.
+Assume signatures are computed from $n_{ic}$ sub-Gaussian feature samples, giving prototype and radius errors
+$O_p(\sqrt{(D+\log(C/\delta))/n_{ic}})$.
+
+\paragraph{Lemma 1 (signatures upper-bound feature transport).}
+Let $P_i^c$ and $P_j^c$ be two class-conditional feature distributions with prototypes $p_{ic},p_{jc}$ and mean radii
+$r_{ic}=\mathbb{E}_{P_i^c}\|z-p_{ic}\|_2$ and $r_{jc}$.
+Then
+\begin{equation}
+W_1(P_i^c,P_j^c)
+\le
+\|p_{ic}-p_{jc}\|_2+r_{ic}+r_{jc}.
+\end{equation}
+Moreover, $r_{ic}\le \sqrt{\mathrm{tr}(\Sigma_{ic})}$, with empirical error from Assumption 1.
+The proof couples each distribution to its prototype and then transports the prototypes.
+Thus prototype terms capture mean transport, while radius and variance terms estimate spread.
+
+\paragraph{Proposition 1 (geometry upper-bounds expected update mismatch).}
+Fix a round and a model $f_\theta=g_\theta\circ h_\theta$.
+Assume that within class $c$, the classifier head linearization error is at most $\epsilon_c$ over the feature support of two clients.
+For two clients that share class $c$, the difference between their expected class-conditional update contributions satisfies
+\begin{equation}
+\|\mathbb{E}_{P_i(\cdot|c)}\nabla_\theta \ell-\mathbb{E}_{P_j(\cdot|c)}\nabla_\theta \ell\|
+\le L_h W_1(P_i(h|c),P_j(h|c))+\epsilon_c,
+\end{equation}
+where $W_1$ is the Wasserstein-1 distance between feature distributions.
+This follows from the Kantorovich-Rubinstein dual form of $W_1$ applied to the Lipschitz gradient map \citep{villani2009optimal}.
+Together with Lemma 1, it yields an observable envelope in terms of prototype displacement, radii, covariance scale, and signature error.
+The uncertainty term estimates local gradient-noise scale, the label-histogram term accounts for class-mixture mismatch, and the missing-class penalty handles support mismatch where the class-conditional comparison is undefined.
+Thus $d_{\mathrm{geo}}$ is a computable surrogate for update disagreement plus support uncertainty, explaining why geometry-distance and update-conflict correlations are the primary diagnostic test.
+
+\paragraph{Theorem 1 (client-level mismatch bound).}
+Proposition 1 is class-conditional.
+For the full client update, let $\pi_i$ be the label distribution of client $i$, let $S_i$ be its observed class support, and let
+$G_i=\sum_c \pi_{ic}G_{ic}$ be the expected client gradient with
+$G_{ic}=\mathbb{E}_{P_i(\cdot|c)}\nabla_\theta\ell$.
+Assume $\|G_{ic}\|\le G_{\max}$ for every observed class and define
+$\bar{\pi}_{ijc}=\min(\pi_{ic},\pi_{jc})$.
+Then
+\begin{align}
+\|G_i-G_j\|
+&\le
+\sum_{c\in S_i\cap S_j}\bar{\pi}_{ijc}
+\bigl(L_h W_1(P_i(h|c),P_j(h|c))+\epsilon_c\bigr)
+\nonumber\\
+&\quad
++2G_{\max}\mathrm{TV}(\pi_i,\pi_j)+\xi_{ij},
+\end{align}
+where $\mathrm{TV}(\pi_i,\pi_j)=\frac{1}{2}\|\pi_i-\pi_j\|_1$ and $\xi_{ij}$ collects finite-sample signature error.
+The proof couples shared label mass and applies Proposition 1 class by class; unmatched label mass contributes at most $2G_{\max}$ per unit mass.
+Prototype/spread terms approximate the first summand, label histograms and missing-class penalties estimate unmatched support, and uncertainty estimates $\xi_{ij}$.
+
+\paragraph{Corollary 1 (observable geometry-to-conflict relation).}
+Let $\widehat d_{\mathrm{geo}}(i,j)$ be the normalized weighted distance built from the signature terms, and assume the weights upper-envelope the constants in Lemma 1 and Theorem 1 after normalization.
+Then, with probability at least $1-\delta$ over signature sampling,
+\begin{equation}
+\|G_i-G_j\|
+\le
+a\,\widehat d_{\mathrm{geo}}(i,j)
++b\,\widehat u_{ij}
++c\,\widehat m_{ij},
+\end{equation}
+for constants $a,b,c$ depending on local Lipschitz and gradient-norm bounds, uncertainty proxy $\widehat u_{ij}$, and missing-support proxy $\widehat m_{ij}$.
+Client update cosine conflict is a scale-normalized view of the same mismatch:
+when client update norms are bounded below by $\rho>0$,
+\begin{equation}
+1-\frac{\langle G_i,G_j\rangle}{\|G_i\|\|G_j\|}
+\le
+\frac{2\|G_i-G_j\|^2}{\rho^2}.
+\end{equation}
+Therefore $d_{\mathrm{geo}}$ versus update conflict is the observable implication of the mismatch bound.
+
+\paragraph{Geometry graph bias--variance tradeoff.}
+Let $B_{ij}$ denote the right-hand side of the bound above, and let $\widehat G_j$ be a noisy update estimate with variance at most $\sigma_j^2/n_j$.
+For a graph-smoothed neighbor estimate $\widehat G_i(A)=\sum_j A_{ij}\widehat G_j$,
+\begin{equation}
+\mathbb{E}\|\widehat G_i(A)-G_i\|^2
+\le
+2\Bigl(\sum_j A_{ij}B_{ij}\Bigr)^2
++2\sum_j A_{ij}^2\frac{\sigma_j^2}{n_j}.
+\end{equation}
+The first term is geometry-induced bias and the second is sampling variance.
+A softmax graph is useful only when small geometry distance implies small update mismatch; otherwise graph sharing can add bias.
+This is why FedGeo exports novelty and coverage deficit instead of always forcing neighbor averaging.
+
+\paragraph{Proposition 2 (coverage deficit and margin risk).}
+Let client $i$ place probability mass $a_i$ on a local class-conditional mode whose nearest compatible federation mode is at feature distance $\delta_i$.
+Assume the signed classification margin on that mode is at most $\gamma_i$ and is $L_m$-Lipschitz in feature space.
+If aggregation moves the effective representation or classifier boundary toward the nearest federation mode with coefficient $\kappa>0$, then the local margin-loss increase on that mode is lower-bounded to first order by
+\begin{equation}
+a_i\,[\kappa L_m\delta_i-\gamma_i]_+ - o(\delta_i).
+\end{equation}
+Coverage deficit is designed to estimate the observable part of $\delta_i$ and the missing-support mass $a_i$.
+Thus high coverage deficit should identify elevated worst-risk only when feature mismatch is the active failure mode; weak cases are expected when score shift, low-capacity features, strong local normalization, or optimization noise dominates.
+
+\paragraph{Sparse-routing implication.}
+Under a fixed active-coordinate budget, a client with high novelty or coverage deficit has fewer geometrically redundant neighbors.
+Dropping its active coordinates is therefore more likely to remove unique corrective information.
+FedGeo-Comm and FedGeo-Full allocate more budget to such clients through $D_i$, while still ranking coordinates by utility.
+The expected gain is worst-client protection, so sparse results are reported with active-coordinate coverage and worst-risk deltas.
+
+\paragraph{Proposition 3 (deficit-weighted budgets solve a local minimax surrogate).}
+Let $B_i$ be the active-coordinate budget assigned to client $i$ and suppose that, after utility ranking, the residual masked-update error for client $i$ is upper-bounded by
+\begin{equation}
+E_i(B_i)\le c_i\psi(B_i),
+\end{equation}
+where $\psi$ is decreasing and convex, and $c_i=c_0+c_1D_i$ increases with novelty/coverage deficit $D_i$.
+Consider the local robust communication surrogate
+\begin{equation}
+\min_{\{B_i\}}\max_{i\in H} c_i\psi(B_i)
+\quad
+\text{s.t.}\quad
+\sum_i B_i=B,\quad B_i\ge B_{\min},
+\end{equation}
+where $H$ is the set of clients whose residual update can affect the worst-client risk.
+The KKT conditions imply that any active optimum assigns nondecreasing budget in $c_i$, hence in $D_i$.
+FedGeo's softmax budget rule is a smooth approximation to this monotone minimax allocation; it protects unique corrective coordinates without forcing high-deficit clients to dominate aggregation.
+
+\paragraph{Corollary 2 (why gated control is needed).}
+Let $R_i(\theta)$ be the risk of client $i$ and let $\bar{R}(\theta)=\sum_i q_iR_i(\theta)$ be the reported mean risk.
+For a weighted FL update direction $g_w=\sum_i w_i\nabla R_i(\theta)$, smoothness gives
+\begin{equation}
+\bar{R}(\theta-\eta g_w)
+\le
+\bar{R}(\theta)-\eta\langle \nabla \bar{R}(\theta),g_w\rangle
++\frac{\beta\eta^2}{2}\|g_w\|^2 .
+\end{equation}
+At the same time, client $j$ satisfies the analogous bound
+$R_j(\theta-\eta g_w)\le R_j(\theta)-\eta\langle\nabla R_j(\theta),g_w\rangle+\frac{\beta_j\eta^2}{2}\|g_w\|^2$.
+Therefore a sufficient local condition for simultaneous mean descent and high-risk-client descent is
+\begin{align}
+\langle \nabla \bar{R}(\theta),g_w\rangle &> \frac{\beta\eta}{2}\|g_w\|^2,\\
+\langle \nabla R_j(\theta),g_w\rangle &> \frac{\beta_j\eta}{2}\|g_w\|^2,\qquad j\in H,
+\end{align}
+where $H$ is the set of reducible high-risk clients.
+Geometry-based reweighting is useful only when it improves these alignments relative to the baseline while preserving descent for the mean objective.
+If the geometry direction is anti-correlated with update conflict, or if the high-risk client is geometrically central rather than novel, unguarded geometry weighting can move along the wrong direction.
+This one-step condition motivates the orientation and actionability gates used in the experiments: geometry controls are enabled when the observed $d_{\mathrm{geo}}$--conflict and geometry--risk signals agree with the expected descent direction, and otherwise the method falls back to safer previous-risk or utility-only routing.
+
+\paragraph{Proposition 4 (fixed-set-size reliability allocation).}
+For conformal prediction, let client $i$ have a current coverage gap $g_i=[1-\alpha-\widehat{\mathrm{cov}}_i]_+$.
+Suppose a small threshold expansion $q_i\ge0$ increases coverage by $a_iq_i+o(q_i)$ and increases mean prediction-set size by $b_iq_i+o(q_i)$, with $a_i,b_i>0$.
+Under a fixed set-size budget $\sum_i \pi_i b_iq_i\le B$, the first-order minimization of the worst coverage gap,
+\begin{equation}
+\min_{q_i\ge0}\max_i\{g_i-a_iq_i\}
+\quad
+\text{s.t.}\quad
+\sum_i \pi_i b_iq_i\le B,
+\end{equation}
+allocates expansion to clients with the largest reducible gap per set-size cost until the active gaps are equalized.
+Local suspiciousness estimates $g_i$, while geometry novelty and coverage deficit act as priors for which clients are likely to have reducible client-specific gaps when calibration is scarce.
+This is why the FedRisk experiment must compare equal-set-size expansions: the relevant question is not whether larger sets improve coverage, but whether the bounded expansion is allocated to the right clients.
+
+\subsection{When FedGeo Is Expected to Help}
+
+The preceding argument is used as a pre-specified actionability condition, not as a post-hoc explanation of individual tables.
+It also explains when FedGeo should not help.
+Geometry is actionable only when (i) feature distance is aligned with update conflict and (ii) the high-deficit clients still have reducible risk.
+If a strong baseline such as FedBN has already removed most domain-specific risk, if all clients are near the accuracy floor, or if score shift dominates feature shift, then geometry can remain diagnostic without producing a large training-control gain.
+This is why the experiments report support, compatibility, and boundary rows rather than claiming universal dominance.
+
+Table~\ref{tab:theory-evidence} makes the theory-to-evidence chain explicit.
+The purpose is not to present FedGeo as a global convergence theorem.
+Instead, each local statement motivates an observable diagnostic or control experiment.
+This mapping also keeps the named modules from becoming a toolbox: diagnostics, training-time controls, and reliability validation are all tests of the same exported geometry object.
+The exported geometry-file interface used by all later modules is listed in Table~\ref{tab:artifact-protocol}.
+
+\begin{table*}[t]
+\centering
+\caption{Theory-to-evidence map. FedGeo's theoretical statements are local explanatory/actionability claims, and each one is tied to an observable diagnostic, control result, or boundary condition.}
+\label{tab:theory-evidence}
+\input{tables/tab_theory_evidence_map}
+\end{table*}
+
+\subsection{Diagnostics}
+
+\method logs update conflict, drift, accuracy drop, novelty, coverage deficit, and geometry-risk correlations.
+The update conflict matrix uses cosine dissimilarity between flattened client updates:
+\begin{equation}
+C_{ij}=1-\frac{\langle \Delta_i,\Delta_j\rangle}
+{\|\Delta_i\|_2\|\Delta_j\|_2+\epsilon}.
+\end{equation}
+Client drift is $\|\Delta_i\|_2$ or the local-global parameter distance after local training.
+Accuracy drop compares a client's local or previous performance to the current global model performance.
+The diagnostic question is whether $d_{\mathrm{geo}}$ or geometry-derived risk scores correlate with these training failures.
+
+\begin{table*}[t]
+\centering
+\caption{FedGeo exported protocol. These files are generated per round and are kept stable so that diagnostics, training controls, and reliability validation consume the same visual geometry without depending on private training internals.}
+\label{tab:artifact-protocol}
+\input{tables/tab_artifact_protocol}
+\end{table*}
+
+\section{Actionability Tests During Training}
+
+FedGeo uses named training variants to test whether the exported geometry object is actionable.
+They are not proposed as independent aggregation methods.
+At round $t$, the server broadcasts $\theta^t$.
+Clients train locally, evaluate on local splits, and extract visual signatures using the same representation layer used for prototypes.
+The server builds $d_{\mathrm{geo}}^t$ and $A^t$, logs diagnostics, and then chooses an aggregation and communication rule.
+The detailed round-level procedure is summarized in Table~\ref{tab:round-protocol}.
+
+\begin{table}[t]
+\centering
+\caption{Round-level FedGeo protocol.}
+\label{tab:round-protocol}
+\tablefontsize
+\begin{tabular}{p{0.95\linewidth}}
+\toprule
+1. Server broadcasts global model $\theta^t$.\\
+2. Each selected client trains locally and returns update $\Delta_i^t$.\\
+3. Each client evaluates a signature split and exports $\mathcal{S}_i^t$.\\
+4. Server computes $d_{\mathrm{geo}}^t$, geometry graph $A^t$, novelty, and coverage deficit.\\
+5. Diagnostics log conflict, drift, accuracy drop, and geometry-risk correlations.\\
+6. FedGeo-Agg/Fair/Comm optionally adjust aggregation weights and transmitted coordinates.\\
+7. Server updates the global model and writes CSV, NPY, PKL, and figure artifacts.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{FedGeo-Diag}
+
+FedGeo-Diag uses FedAvg training but exports the full geometry and diagnostic package.
+This method is important scientifically: if geometry does not explain update conflict or risk when training is unmodified, then later control improvements would be harder to interpret.
+FedGeo-Diag is therefore the first test of the core hypothesis.
+
+\subsection{FedGeo-Agg}
+
+FedGeo-Agg modifies aggregation weights using geometry.
+The default aggregation weight begins with sample count and is then adjusted by geometry compatibility and risk signals.
+Clients whose updates are geometrically isolated can be protected from being overwritten by large compatible groups, while clients whose geometry is redundant can be prevented from dominating aggregation.
+The design keeps the aggregation module separate from sparse communication so that worst-client gains can be attributed.
+
+\subsection{FedGeo-Comm}
+
+FedGeo-Comm uses sparse communication with client-aware budgets.
+For client $i$ and parameter coordinate $k$, the coordinate score is:
+\begin{equation}
+S_{ik}=U_{ik}+\mu D_i-\lambda_{\mathrm{privacy}}R_{ik},
+\end{equation}
+where $U_{ik}$ is a utility score such as $|\Delta_{ik}|$ or alignment with the previous global delta, $D_i$ combines novelty and coverage deficit, and $R_{ik}$ is a layer-based privacy-risk proxy.
+The budget is:
+\begin{equation}
+B_i=B_{\min}+B_{\mathrm{rem}}\cdot\mathrm{softmax}(\eta D_i).
+\end{equation}
+This lets novel or under-covered clients transmit more of their active updates.
+We report active-coordinate coverage because under a frozen backbone many parameters are already inactive; nominal all-parameter sparsity alone can exaggerate the strength of a communication result.
+
+\subsection{FedGeo-Fair and FedGeo-Full}
+
+FedGeo-Fair increases the influence of clients with high novelty or high coverage deficit.
+It is designed for rare-mode protection rather than average-risk minimization.
+FedGeo-Full combines geometry-aware aggregation, communication, and fair rare-mode weighting.
+It is the main training-control method in the paper.
+
+\subsection{Orientation and Actionability Gates}
+
+The geometry controls are deliberately conditional.
+A raw novelty or coverage-deficit score should not always be treated as risk-increasing: in some domains, the high-risk client is geometrically central rather than novel.
+Let $z_i^t$ be a geometry-derived client score and let $q_i^{t-1}$ be the previous-round client-risk proxy.
+FedGeo orients each geometry score by
+\begin{equation}
+\tilde z_i^t =
+\begin{cases}
+\mathrm{norm}(z_i^t), & \rho(z^t,q^{t-1})\ge \epsilon,\\
+1-\mathrm{norm}(z_i^t), & \rho(z^t,q^{t-1})\le -\epsilon,\\
+\varnothing, & |\rho(z^t,q^{t-1})|<\epsilon,
+\end{cases}
+\end{equation}
+where $\rho$ is Pearson correlation across clients and $\varnothing$ means that a weakly oriented component is omitted.
+This converts geometry from a fixed heuristic into a signed coordinate system calibrated by observed tail risk.
+
+FedGeo also tests whether visual distance is actionable for the current training update space.
+Let $C^t$ be the pairwise update-conflict matrix.
+The actionability statistic is
+\begin{equation}
+\rho_{\mathrm{act}}^t =
+\rho\!\left(\mathrm{upper}(d_{\mathrm{geo}}^t),\mathrm{upper}(C^t)\right),
+\end{equation}
+and geometry-specific aggregation/fairness/communication coefficients are multiplied by
+\begin{equation}
+a^t=a_{\min}+(1-a_{\min})
+\mathrm{clip}\!\left(
+\frac{\rho_{\mathrm{act}}^t-(\tau_{\mathrm{act}}-w)}{w},0,1
+\right),
+\end{equation}
+with clipping to $[a_{\min},1]$.
+Non-geometry observed-risk terms are not suppressed by this gate.
+Thus, when a frozen representation makes visual distances anti-correlated with classifier-head update conflict, FedGeo can still protect tail clients using observed risk while preventing geometry-only reweighting from causing a mean-accuracy collapse.
+
+\subsection{Constrained Sparseguard}
+
+The final training controller uses geometry as a proposal and then projects that proposal onto a first-order safe set.
+Let $\Delta_i$ be the client update after local training and let $\Delta_{\mathrm{base}}$ be the FedAvg-style aggregate under the same communication masks.
+FedGeo first forms a geometry-risk proposal $\alpha^{\mathrm{geo}}$ from coverage deficit, novelty, previous client risk, margin deficit, and update-conflict participation.
+It then searches along
+\begin{equation}
+\alpha(\beta)=(1-\beta)q+\beta\alpha^{\mathrm{geo}},\qquad \beta\in[0,1],
+\end{equation}
+and chooses the largest feasible $\beta$.
+The feasibility constraints are
+\begin{align}
+\cos(\Delta(\alpha(\beta)),\Delta_{\mathrm{base}}) &\ge \kappa_{\mathrm{mean}},\\
+\langle \Delta(\alpha(\beta)),\Delta_{\mathrm{base}}\rangle
+&\ge r_{\mathrm{mean}}\|\Delta_{\mathrm{base}}\|_2^2,\\
+\cos(\Delta(\alpha(\beta)),\Delta_i) &\ge \kappa_{\mathrm{tail}},\quad i\in H,
+\end{align}
+where $H$ is the top-quantile set under the risk-control signal.
+For sparse methods, $\Delta(\alpha)$ is computed with the actual transmitted-coordinate masks and coordinate-wise renormalization used by the server update.
+Thus the constraint is checked on the same update that is applied.
+
+\paragraph{One-step safety guarantee.}
+The guard is motivated by the following local result.
+Assume the population objective $F$ is $L$-smooth and that the baseline aggregate satisfies $\Delta_{\mathrm{base}}=-\eta g$ for $g=\nabla F(w)$ up to local-update noise.
+If the selected sparse aggregate $\Delta=\Delta(\alpha)$ satisfies
+\begin{equation}
+\langle \Delta,\Delta_{\mathrm{base}}\rangle
+\ge r_{\mathrm{mean}}\|\Delta_{\mathrm{base}}\|_2^2,
+\end{equation}
+then
+\begin{equation}
+F(w+\Delta)-F(w)
+\le
+-r_{\mathrm{mean}}\eta\|g\|_2^2+\frac{L}{2}\|\Delta\|_2^2.
+\end{equation}
+Thus the first-order term remains a descent term whenever $r_{\mathrm{mean}}>0$.
+Moreover, if a high-risk client $i$ has local update $\Delta_i=-\eta_i g_i$ and the guard enforces $\cos(\Delta,\Delta_i)\ge\kappa_{\mathrm{tail}}\ge0$, then
+\begin{equation}
+\langle g_i,\Delta\rangle
+=-\eta_i^{-1}\langle \Delta_i,\Delta\rangle
+\le 0,
+\end{equation}
+so the aggregate is not first-order adversarial to that client's local objective.
+For $\kappa_{\mathrm{tail}}>0$, the bound is strictly negative whenever both updates have nonzero norm.
+The proof is the standard smoothness inequality
+$F(w+\Delta)\le F(w)+\langle \nabla F(w),\Delta\rangle+\frac{L}{2}\|\Delta\|_2^2$
+combined with $\Delta_{\mathrm{base}}=-\eta\nabla F(w)$ and the alignment constraints.
+The guarantee is deliberately local and one-step; it does not claim global optimality.
+Its role is to prevent geometry-risk reweighting from becoming an unconstrained heuristic.
+
+\subsection{Complexity and Communication Accounting}
+
+Signature extraction adds a forward pass over the signature split.
+For $M$ clients and $C$ classes, the pairwise geometry computation is $O(M^2 C D)$ for feature dimension $D$ when all classes are present, and cheaper under label skew because missing classes are skipped.
+In the debug and paper settings, $M$ is small relative to the number of local samples and the overhead is minor compared with local training.
+For larger deployments, signatures can be computed on a small held-out subset, cached across rounds, or updated less frequently than model aggregation.
+We therefore report FedGeo as a geometry-aware control interface with explicit overhead, not as a zero-cost replacement for FedAvg.
+The model-update communication tables measure transmitted parameter coordinates; Table~\ref{tab:privacy-overhead} separately records the geometry-artifact size and leakage surface.
+This separation is important because signature overhead is usually small in our client counts, but it could matter when both the number of classes and the feature dimension are large.
+
+Communication accounting is separated into two quantities.
+The all-parameter communication ratio measures transmitted coordinates divided by all model parameters.
+The active-coordinate coverage measures transmitted coordinates divided by nonzero or trainable update coordinates.
+The second quantity is crucial when using frozen feature extractors.
+If only a classifier head is trainable, a 30 percent nominal budget over all parameters may cover nearly all active coordinates.
+For this reason, the strongest sparse claim in the paper uses the unfrozen PACS setting with active-coordinate coverage close to the intended budget.
+
+\subsection{Privacy and Signature Overhead}
+
+FedGeo does not transmit raw images, but geometry signatures can still reveal information about client distributions.
+Class prototypes reveal coarse feature means, variances and radii reveal spread, and label histograms reveal class support.
+We therefore treat the geometry interface as a reliability-control object with an explicit privacy surface, not as a privacy mechanism by itself.
+The artifacts can be kept server-side, quantized, clipped, noised, or computed through secure aggregation depending on deployment requirements \citep{bonawitz2017practical,dwork2006calibrating}.
+Table~\ref{tab:privacy-overhead} summarizes the main leakage and overhead channels.
+In the current experiments, the signature size is small compared with dense model updates, but this accounting must be revisited for very large $C$, very large $D$, or public release of client-level artifacts.
+Because FL reviewers may ask whether geometry artifacts are brittle or privacy-sensitive, we also report a lightweight geometry-noise sensitivity check in Table~\ref{tab:geometry-noise}.
+This is not a formal DP guarantee, but it shows that small perturbations of the geometry distance do not destroy the PACS geometry-conflict diagnostic.
+
+\begin{table}[t]
+\centering
+\caption{Privacy and overhead accounting for FedGeo geometry artifacts. The paper evaluates utility without claiming that the raw signature protocol is itself privacy-preserving.}
+\label{tab:privacy-overhead}
+\input{tables/tab_privacy_overhead}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Geometry-noise sensitivity on PACS. Adding noise proportional to the empirical distance scale changes the graph smoothly and preserves the $d_{\mathrm{geo}}$--conflict diagnostic. This is a robustness check for the geometry signal, not a formal privacy guarantee.}
+\label{tab:geometry-noise}
+\input{tables/tab_geometry_noise_sensitivity}
+\end{table}
+
+\section{FedRisk Reliability Validation}
+
+This section is a downstream actionability test of the exported geometry, not a second training algorithm.
+The FedRisk procedures never select the FedGeo training checkpoints and do not feed conformal outcomes back into training.
+They ask a narrower question: after training has already produced geometry, logits, and features, can the same geometry help allocate reliability repair across clients?
+
+\subsection{Prediction Artifacts}
+
+\riskmethod consumes \method geometry without changing the geometry protocol.
+For each round, \method additionally exports:
+\begin{center}
+\tablefontsize
+\texttt{fedrisk\_artifacts/model\_outputs\_round\_\{t\}.npz}
+\end{center}
+The file contains raw calibration logits, calibration labels, calibration client ids, test logits, test labels, and test client ids.
+It also contains calibration and test features from the same representation layer used for FedGeo prototypes.
+Calibration and test samples are non-overlapping within each client.
+Raw logits are exported before temperature scaling so that \riskmethod can compare global, local, geometry-conditioned, and risk-conditioned calibration methods.
+
+\subsection{Risk-Capped Targeted Geometry Conformal}
+
+Local conformal prediction is attractive because it adapts to client distributions.
+However, when a client has few calibration samples, its threshold can be too small and yield poor coverage.
+Pooled conformal prediction has more samples but can ignore client-specific risks.
+\riskmethod uses FedGeo geometry to find clients whose local threshold is suspiciously low relative to geometry neighbors, global references, and risk proxies.
+Only those clients receive threshold expansion, and the expansion is capped by both a threshold cap and a prediction-set-size budget.
+The method therefore targets worst-client coverage gaps while making the cost explicit.
+
+\paragraph{Fixed-budget conformal implication.}
+Let $q_i$ be the local conformal threshold for client $i$, $C_i(q_i)$ its coverage, and $S_i(q_i)$ its expected prediction-set size.
+For a small threshold expansion $\delta_i\ge0$, write
+$C_i(q_i+\delta_i)=C_i(q_i)+s_i\delta_i+o(\delta_i)$ and
+$S_i(q_i+\delta_i)=S_i(q_i)+c_i\delta_i+o(\delta_i)$ with $s_i,c_i\ge0$.
+Consider the first-order problem of reducing the worst-client coverage deficit under a fixed set-size budget $B$:
+\begin{equation}
+\max_{\delta_i\ge0}
+\min_i \{C_i(q_i)+s_i\delta_i\}
+\quad\mathrm{s.t.}\quad
+\sum_i c_i\delta_i\le B .
+\end{equation}
+Any optimal first-order allocation spends budget only on clients whose current coverage is on the active worst-coverage frontier, and prioritizes the largest benefit-cost ratios $s_i/c_i$ among those clients.
+Uniform expansion is first-order optimal only in the degenerate case where all clients are equally under-covered and have the same $s_i/c_i$.
+\riskmethod uses suspiciously low local thresholds plus FedGeo geometry/risk scores as an estimator of this active frontier.
+This is the theoretical reason for the equal-set-size experiment: if geometry only increased set size, uniform expansion would match it; if geometry identifies the active under-covered clients, targeted expansion should reduce the worst gap more at the same budget.
+
+\subsection{Why FedRisk Is Only a Downstream Test}
+
+The reliability module is not used to tune the training objective in the main FedGeo experiments.
+This separation is deliberate.
+FedGeo first exports visual geometry and training diagnostics, then \riskmethod asks whether those exported objects are sufficient to improve a different reliability task.
+If the same geometry can support both update-conflict diagnosis and conformal coverage control, then the interface is more than a training heuristic.
+This is why the paper treats \method as the central robust visual recognition contribution and \riskmethod as a downstream validation of the exported geometry.
+The conformal module never changes the training checkpoints used in the FedGeo tables, and the calibration/test split is client-local and non-overlapping.
+This prevents the reliability result from becoming an implicit training-time tuning signal.
+
+\section{Experimental Design}
+
+\subsection{Research Questions}
+
+The experiments are organized around five questions rather than a single leaderboard.
+Table~\ref{tab:research-questions} summarizes the mapping from question to metric.
+This structure is important because a method can be useful for robust FL even when it is not the best average-accuracy method on every dataset.
+We report positive, gated, weak-support, and boundary settings under the same actionability interpretation, rather than treating all datasets as leaderboard wins.
+The reporting rule is therefore conservative: every training-control row reports mean accuracy, worst-client accuracy, worst-client risk, update conflict, and communication cost together.
+A FedGeo row is treated as strong evidence only when tail-risk repair does not hide an unacceptable average-accuracy loss; rows that require a gate, a floor constraint, or a strong-baseline compatibility interpretation are labeled as such.
+This criterion separates support, compatibility, stress, and boundary evidence throughout the paper.
+
+\begin{table*}[t]
+\centering
+\caption{Research questions and evidence used in the paper.}
+\label{tab:research-questions}
+\input{tables/tab_research_questions}
+\end{table*}
+
+\subsection{Datasets and Client Construction}
+
+Table~\ref{tab:dataset-protocol} lists the datasets and their roles.
+PACS is the main domain-shift benchmark.
+OfficeCaltech, OfficeHome, and DomainNetMini provide additional real-domain shifts.
+CIFAR-10 and CIFAR-100 provide label-skew clients \citep{krizhevsky2009learning}.
+BloodMNIST provides a medical image classification stress test \citep{yang2023medmnist}.
+ResNet18 is used for domain-shift experiments \citep{he2016deep}, with ImageNet initialization when configured \citep{deng2009imagenet}.
+SimpleCNN is used for lightweight label-skew debug and boundary runs.
+
+\begin{table*}[t]
+\centering
+\caption{Datasets and roles in the final evidence package. Main training-control claims rely on PACS and OfficeCaltech; FedRisk is used as downstream reliability validation, while other datasets provide support, applications, or boundary evidence.}
+\label{tab:dataset-protocol}
+\input{tables/tab_dataset_protocol}
+\end{table*}
+
+\subsection{Baselines}
+
+We compare with dense optimization, fairness, prototype, normalization, and communication baselines.
+All numerical baseline rows in the result tables are evaluated inside the same FedGeo protocol rather than copied from prior papers, because the original FedAvg, FedProx, SCAFFOLD, FedBN, FedProto, q-FFL/AFL, and FedAdam studies use different datasets, client definitions, models, local budgets, and communication regimes.
+We therefore use prior work to define the algorithmic baselines and motivation, while treating same-protocol reruns as the fair source of numerical comparison.
+FedAvg is the non-sparse training baseline.
+FedProx tests whether a proximal local objective alone stabilizes heterogeneous clients.
+FedBN keeps BatchNorm statistics client-local and is a strong domain-shift baseline.
+FedBN and FedGeo address different failure modes: FedBN removes part of the domain shift through client-local normalization, whereas FedGeo asks whether visual distribution geometry can guide robust weighting and sparse communication after the update geometry is observed.
+The hybrid rows are therefore interpreted as complementarity and communication-frontier tests, not as evidence that geometry should dominate local normalization in dense accuracy.
+FedProto tests whether class prototypes alone are sufficient.
+SCAFFOLD and FedAdam test whether control variates or server adaptive optimization explain the gains \citep{karimireddy2020scaffold,reddi2021adaptive}.
+q-FFL and AFL test fairness-oriented reweighting without visual geometry.
+Top-$k$ transmits the largest update coordinates under the same sparse budget, and utility-only uses coordinate utility without geometry novelty or coverage deficit.
+These baselines isolate whether geometry adds value beyond ordinary update magnitude, training stabilization, local normalization, prototype regularization, and loss-based fairness.
+
+\subsection{Metrics}
+
+Training metrics include mean accuracy, worst-client accuracy, worst-client risk, update conflict, all-parameter communication ratio, and active-coordinate coverage.
+Diagnostic metrics include $d_{\mathrm{geo}}$ versus update-conflict correlation and geometry-risk versus client-risk correlation.
+Reliability metrics include ECE, client-wise ECE, worst-client ECE, conformal coverage, worst-client coverage gap, and prediction-set size.
+We report both improvements and costs; in particular, conformal coverage gains must be interpreted with set-size changes.
+
+\subsection{Implementation Details}
+
+All runs use YAML configuration files and copy the active configuration into the result directory.
+Each result directory records the method, seed, dataset, heterogeneity setting, round number, aggregate metrics, per-client metrics, geometry outputs, communication logs, and plots.
+The code supports CPU debug mode and single-GPU execution.
+Seeds 0--4 are used for the full-baseline five-seed summaries.
+The core PACS FedAvg versus FedGeo-Full stability check is extended to seeds 0--9.
+For domain-shift datasets, domains are treated as clients.
+For label-skew datasets, client partitions are generated by the configured label-skew procedure.
+For FedRisk artifacts, each client's evaluation split is divided into non-overlapping calibration and test subsets, and the client id is retained for every sample.
+
+The feature layer used for prototypes is the same layer exported as `cal\_features' and `test\_features' for \riskmethod.
+This avoids a representation mismatch between geometry signatures and conformal diagnostics.
+The framework does not hard-code dataset paths; dataset roots and output directories are configured in YAML.
+For communication experiments, both all-parameter communication and active-coordinate coverage are logged.
+This distinction matters because a frozen feature extractor can make a nominal sparse budget cover nearly all nonzero update coordinates.
+
+\subsection{Ablation Logic}
+
+The ablations are designed to answer whether geometry contributes beyond simpler alternatives.
+FedAvg tests whether training without geometry already controls tail clients.
+Top-$k$ tests whether sparse update magnitude alone is enough.
+Utility-only tests whether coordinate utility without geometry novelty and coverage deficit is enough.
+FedGeo-Diag tests whether geometry explains failures without modifying training.
+FedGeo-Full tests whether the combined geometry controls reduce worst-client risk.
+For \riskmethod, local conformal is the main reliability baseline, while geometry-conditioned and risk-capped variants test whether FedGeo geometry can repair calibration-scarce or extreme-tail clients without unbounded set-size growth.
+For attribution, the main text additionally reports a PACS component stress test: graph aggregation alone, removal of the risk-control signal, removal of adaptive communication, and removal of guarded tail weighting.
+This does not replace a future exhaustive signature-component sweep, but it addresses the main major-revision concern that the improvement might be only a prototype/FedProto-style effect or an unconstrained graph-sharing effect.
+
+\section{Results}
+
+\subsection{Main FedGeo Result}
+
+Table~\ref{tab:pacs-main} shows the preferred full-baseline FedGeo result: PACS, unfrozen ResNet18, active-coordinate sparse communication, 10 FL rounds, and five seeds.
+FedGeo-Full improves over FedAvg by 0.66 points in mean accuracy, 9.53 points in worst-client accuracy, and 8.87 points in worst-client risk while using about 29.4 percent active-coordinate communication.
+It also lowers worst-client risk relative to FedProto, SCAFFOLD, FedAdam, q-FFL, AFL, Top-$k$, and utility-only baselines.
+The strongest dense baseline is FedBN, which confirms that client-local normalization is highly effective for visual domain shift.
+FedGeo-Full+FedBN reaches FedBN-level mean and worst-client accuracy while transmitting only about 29.8 percent of active coordinates.
+We therefore interpret the hybrid row as communication-efficient compatibility with a strong normalization baseline, not as a large accuracy improvement over FedBN.
+
+The table should be read in three steps.
+First, FedGeo-Full is a robust sparse-control method: its largest gain is in worst-client accuracy and worst-client risk, which matches the paper's reliability-control objective.
+Second, strong baselines matter.
+FedBN nearly solves much of the PACS domain shift under dense communication, while FedGeo-Full improves tail risk over non-BN optimization, prototype, fairness, and sparse baselines.
+Third, the communication budget remains sparse on active coordinates, so the sparse rows are not explained by transmitting dense updates.
+This combination is why the PACS 10-round row is treated as the primary FedGeo evidence.
+
+Because sign tests with five seeds are coarse, Table~\ref{tab:pacs-core-10seed} extends the core FedAvg versus FedGeo-Full comparison to ten paired seeds under the same PACS setting.
+The mean-accuracy gain is modest, whereas the tail and conflict results are more stable: worst-client accuracy improves in 9/10 seeds, while worst-client risk and update conflict improve in 10/10 seeds.
+This strengthens the statistical rigor of the central robust-control claim without changing the conservative baseline interpretation of Table~\ref{tab:pacs-main}.
+
+\begin{table*}[t]
+\centering
+\caption{Main PACS result: unfrozen ResNet18, active-coordinate sparse 30 percent, 10 FL rounds, five seeds. SCAFFOLD and FedAdam use audited implementations with sanity tests and tuned stable default hyperparameters.}
+\label{tab:pacs-main}
+\input{tables/tab_pacs_main}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{PACS core 10-seed stability check for FedAvg versus FedGeo-Full under the same unfrozen ResNet18, 10-round, active-sparse setting. The full-baseline table remains five-seed because all non-core baselines were run over seeds 0--4; this table tests the paired stability of the central FedGeo claim over seeds 0--9.}
+\label{tab:pacs-core-10seed}
+\input{tables/tab_pacs_core_10seed}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Paired seed-level statistics for key worst-client comparisons. Deltas are target minus baseline over seeds 0--4; negative worst-risk deltas are better. With five seeds, sign-flip $p$ values are coarse and should be interpreted as stability checks rather than definitive hypothesis tests.}
+\label{tab:paired-stats}
+\input{tables/tab_paired_stats}
+\end{table*}
+
+Table~\ref{tab:pacs-component-stress} gives a compact component stress test for the main PACS setting.
+It separates the full controller from graph sharing alone, risk-signal removal, adaptive communication removal, and other protected components.
+The important pattern is that unrestricted geometry aggregation and removal of the risk-control signal sharply degrade tail risk, while the full guarded controller keeps the worst-client risk low under active sparse communication.
+This table is not meant to claim that every component is equally necessary on PACS; it is meant to show that the result is not explained by a prototype-only or unconstrained graph-sharing heuristic.
+The paired seed-level statistics for the key worst-client comparisons are reported in Table~\ref{tab:paired-stats}.
+
+\begin{table*}[t]
+\centering
+\caption{PACS component stress test. The full guarded controller is compared with removing major controls or using graph aggregation alone. Lower worst risk is better.}
+\label{tab:pacs-component-stress}
+\input{tables/tab_pacs_component_stress}
+\end{table*}
+
+Table~\ref{tab:geometry-signature-ablation} isolates the geometry-distance components themselves.
+This ablation addresses a stricter reviewer question: whether FedGeo is merely label skew, FedProto-style prototypes, or a reusable visual geometry object.
+The answer is mixed in a useful way.
+Label-only geometry gives much weaker $d_{\mathrm{geo}}$--conflict alignment, while prototype-based visual geometry sharply increases the alignment.
+Adding variance and radius gives the best worst-client risk in this PACS ablation, showing that distribution spread and feature support matter beyond class means.
+At the same time, adding all label, uncertainty, and missing-class terms without gating is not uniformly best on PACS; the missing-class term is neutral in this split and the full-signature row ties the no-missing row.
+We therefore use this table as evidence for the central geometry object and for actionability-gated component use, not as a claim that every signature term should always receive positive training-control weight.
+
+\begin{table*}[t]
+\centering
+\caption{PACS signature-component ablation over five seeds. Components refer to the terms enabled in $d_{\mathrm{geo}}$ for FedGeo-Full under the same active-sparse setting. Lower worst risk is better; larger $d_{\mathrm{geo}}$--conflict correlation means the geometry better tracks update conflict.}
+\label{tab:geometry-signature-ablation}
+\input{tables/tab_geometry_signature_ablation}
+\end{table*}
+
+Table~\ref{tab:fedbn-frontier} makes the FedBN comparison explicit.
+FedBN addresses normalization/domain-statistics shift by keeping BatchNorm statistics local.
+FedGeo addresses a different layer of the learning system: representation-geometry-aware routing, rare-mode protection, and reliability control.
+The relevant claim is compatibility and robustness at an active sparse communication interface.
+The hybrid is therefore evaluated as a communication/reliability frontier around a strong dense baseline.
+Concretely, PACS shows near-FedBN accuracy with an active-sparse interface, OfficeHome shows a near-neutral boundary where active-coordinate coverage is effectively dense, and DomainNetMini shows why geometry-actionability gating is necessary: raw geometry reweighting causes a mean-tail tradeoff, while the gated variant preserves mean accuracy and improves tail risk.
+This is the robustness frontier used in the paper rather than a simplified SOTA claim.
+
+\begin{table*}[t]
+\centering
+\caption{FedGeo+FedBN sparse frontier. Deltas are FedGeo-Full+FedBN minus dense FedBN over five seeds. Negative $\Delta$Risk is better. Active coverage is reported separately from nominal communication to expose frozen-backbone cases.}
+\label{tab:fedbn-frontier}
+\input{tables/tab_fedbn_sparse_frontier}
+\end{table*}
+
+\subsection{Geometry Diagnostics}
+
+The PACS main run supports the geometry hypothesis in two ways.
+First, geometry distance correlates with update conflict, indicating that visually distant clients tend to produce less compatible updates.
+Second, the strongest training gains appear in worst-client metrics rather than only in average accuracy.
+This distinction matters: if geometry merely reweighted clients to improve the average, the result would not support the proposed robust-control story.
+Instead, FedGeo-Full reduces worst-client risk and improves worst-client accuracy while also improving mean accuracy in the main setting.
+
+The diagnostic evidence is weaker in some label-skew and low-capacity settings.
+For example, CIFAR-100 shows geometry-conflict signal but weak control performance under SimpleCNN.
+We interpret this as a representation and optimization boundary: a geometry computed from weak features may still describe conflict but may not be sufficient to repair training.
+Figure~\ref{fig:worst-risk} summarizes worst-client risk changes across the evidence tiers.
+Figure~\ref{fig:tradeoff} visualizes the accuracy--risk trade-off, and Figure~\ref{fig:communication-risk} summarizes the communication--risk relationship under active-coordinate accounting.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{final_worst_risk_delta.png}
+\caption{Worst-client risk change across final evidence tiers. Negative values indicate lower risk than the corresponding reference baseline. The main claim relies on the PACS 10-round unfrozen active-sparse setting; support and boundary rows are interpreted conservatively.}
+\label{fig:worst-risk}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{final_accuracy_risk_tradeoff.png}
+\caption{Accuracy-risk tradeoffs across FedGeo settings. The contribution is robust/reliability control, not universal average-accuracy dominance.}
+\label{fig:tradeoff}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{final_communication_vs_risk_delta.png}
+\caption{Communication ratio versus worst-client risk change. Active-coordinate reporting avoids overstating sparse communication under frozen-backbone settings.}
+\label{fig:communication-risk}
+\end{figure}
+
+\subsection{When Geometry Is Actionable}
+
+We evaluate FedGeo under an actionability criterion rather than treating every dataset as a leaderboard.
+The mixed support rows are therefore not failed tuning attempts; they identify the conditions under which the FedGeo hypothesis should or should not be expected to hold.
+Geometry is actionable when two signals are present: visual distance predicts update conflict, and the corresponding risk signal identifies clients that still have tail-risk leverage.
+If a strong local-normalization baseline has already removed most client-specific risk, if all clients are near the accuracy floor, or if the frozen representation makes visual geometry disagree with update conflict, then geometry may remain diagnostic without yielding a favorable training-control result.
+Some datasets also require orientation calibration: the raw geometry-risk correlation may be negative, meaning high-risk clients are geometrically central rather than novel.
+In that case the geometry still provides an actionable coordinate system, but the control direction must be inferred from previous-round client risk instead of assuming that novelty always means danger.
+
+Table~\ref{tab:claim-conditions} makes this condition explicit before the support and boundary rows are interpreted.
+PACS satisfies the geometry-control setting and gives the strongest result.
+OfficeCaltech satisfies the oriented-control setting and becomes a second real-domain support row once geometry is used for communication routing with calibrated sign, with the caveat that Top-$k$ remains a competitive sparse frontier.
+PACS+FedBN is baseline-saturated: FedBN already makes the worst-client risk small, so FedGeo+FedBN is mainly a sparse-interface result.
+OfficeHome has positive diagnostic signal but little tail leverage in the current split; its value is instead a lossless sparse FedBN compatibility result.
+DomainNetMini has a geometry-conflict mismatch under the frozen-backbone/head-only action space.
+The actionability gate resolves the earlier mean-tail tradeoff by suppressing geometry-specific reweighting when $d_{\mathrm{geo}}$ is anti-correlated with update conflict, while retaining previous-risk tail correction under the Pareto gate.
+BloodMNIST becomes weak support only after adding the floor constraint that prevents tail-aware communication from starving ordinary clients.
+CIFAR-100 is a near-floor representation boundary.
+This table defines the scope of the claim rather than broadening it after the fact.
+
+\begin{table*}[t]
+\centering
+\caption{Geometry-actionability conditions. Geo-conf. is the geometry--update-conflict correlation; Risk-sig. is the strongest available geometry/risk correlation. Negative $\Delta$Risk is better. Boundary readouts identify why a dataset does or does not match the FedGeo hypothesis conditions.}
+\label{tab:claim-conditions}
+\input{tables/tab_geometry_actionability_conditions}
+\end{table*}
+
+\subsection{Support, Applications, and Boundaries}
+
+Table~\ref{tab:support-summary} summarizes the final evidence tiers.
+The updated PACS rows separate two statements: FedGeo-Full improves worst-client risk over FedAvg under sparse communication, while FedGeo-Full+FedBN is near-neutral relative to dense FedBN but uses a sparse active-coordinate interface.
+The OfficeCaltech oriented-communication row provides a second real-domain support setting over ten seeds: it improves mean accuracy by 4.55 points, worst-client accuracy by 8.90 points, worst-client risk by 4.34 points, and update conflict by 0.09 points over FedAvg at 30 percent active communication.
+Relative to Top-$k$, the average frontier is positive but the paired tail-risk advantage is less stable, so we treat it as FedAvg-strong and Top-$k$-frontier support rather than universal sparse-baseline domination.
+OfficeHome is lossless sparse FedBN compatibility; DomainNetMini is gated support; BloodMNIST is weak support after the floor constraint; CIFAR-100 is a low-accuracy boundary.
+Together these rows show support beyond PACS without overstating universal dominance.
+The OfficeCaltech ten-seed oriented-communication support row is detailed in Table~\ref{tab:office-caltech-oriented}.
+
+\begin{table*}[t]
+\centering
+\caption{Support and boundary summary. Deltas are the listed FedGeo variant relative to the listed baseline in the setting column. Total Comm is transmitted coordinates divided by all floating-point coordinates; Active Cov. is transmitted active coordinates divided by active update coordinates. The table supports a robust-control story, not a claim that every dataset improves.}
+\label{tab:support-summary}
+\input{tables/tab_support_summary}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{OfficeCaltech oriented geometry communication, unfrozen ResNet18, ten seeds. Oriented FedGeo-Comm calibrates the sign of geometry-risk signals from previous-round client risk and uses geometry only for communication routing while keeping FedAvg aggregation weights.}
+\label{tab:office-caltech-oriented}
+\input{tables/tab_office_caltech_oriented_comm}
+\end{table*}
+
+\subsection{Feature-Backbone Audit}
+
+To test whether FedGeo geometry is tied to a particular ResNet training trajectory, we run a frozen CLIP ViT-B/16 image-encoder study on PACS \citep{radford2021learning}.
+Only a linear classification head is federated.
+FedGeo-Diag leaves training unchanged and asks whether a strong visual foundation-model feature space still contains the predicted client geometry.
+Table~\ref{tab:clip-audit} shows that $d_{\mathrm{geo}}$ remains positively associated with both update conflict and client risk across five seeds.
+The geometry--risk correlation remains high after partialing out label-complexity effects, supporting the claim that the signal is not reducible to label histograms alone.
+
+\begin{table*}[t]
+\centering
+\caption{Frozen CLIP ViT-B/16 feature-backbone audit on PACS. FedGeo-Diag uses FedAvg training with no geometry control; only the linear head is trained. Partial Risk reports the $d_{\mathrm{geo}}$--risk correlation after controlling label-complexity effects.}
+\label{tab:clip-audit}
+\input{tables/tab_clip_audit}
+\end{table*}
+
+We then run a 10-round head-training control in the same frozen CLIP feature space.
+The control uses FedGeo signatures, risk-oriented reweighting, and alignment checks but disables the expensive empirical Pareto candidate evaluation because only the head is trainable.
+Table~\ref{tab:clip-training-control} shows a modest all-metric average improvement, useful as a control rather than as a large foundation-model claim.
+
+\begin{center}
+\captionof{table}{Frozen CLIP ViT-B/16 head-training control on PACS, 10 rounds and five seeds. Only the linear head is updated. The result is a modest control gain, not a large average-accuracy claim. All-parameter communication is tiny for FedGeo-Full because frozen CLIP backbone coordinates are inactive and the head update is protected.}
+\label{tab:clip-training-control}
+\input{tables/tab_clip_training_control}
+\end{center}
+
+\subsection{Reliability Validation Results}
+
+\riskmethod tests actionability beyond training and remains a downstream validation module.
+Average calibration hides client failures: the mean worst-minus-average ECE gap is approximately 0.1277, and the severe gap rate is approximately 0.4167.
+With budget 0.60, risk-capped targeted geometry conformal reduces pooled, extreme-tail, and scarce-calibration worst-client coverage gaps by 0.0231, 0.0702, and 0.0288, respectively, with set-size costs reported in Table~\ref{tab:fedrisk}.
+
+Table~\ref{tab:fedrisk-baselines} reports simple conformal baselines recomputed directly from the exported PACS prediction artifacts.
+The local/Mondrian client baseline is the numeric reference, and client-balanced pooling is included as a non-geometry reweighting control.
+
+Table~\ref{tab:fedrisk-equal-setsize} controls for the most important reliability confounder: prediction-set size.
+Starting from local/Mondrian conformal, each expanded method is constrained to the same mean prediction-set size as the reported RCT-Geo $b=0.60$ cost.
+Uniform expansion and calibration-scarcity expansion reduce the worst-client gap only modestly.
+Targeting suspiciously low local thresholds accounts for most of the tail repair, and the FedGeo risk gate preserves that repair while giving the highest mean coverage at the same prediction-set size.
+Thus FedRisk is not treated as a new conformal SOTA method; it is a bounded downstream test of whether FedGeo geometry helps allocate reliability repair.
+
+\begin{center}
+\captionof{table}{FedRisk conformal baselines from exported PACS prediction artifacts at 90 percent target coverage. These baselines use no FedGeo risk expansion; they establish the local/pooled calibration failure modes before applying risk-capped targeted geometry conformal prediction.}
+\label{tab:fedrisk-baselines}
+\input{tables/tab_fedrisk_baselines}
+\end{center}
+
+\begin{center}
+\begin{minipage}{\textwidth}
+\captionof{table}{Equal-set-size FedRisk controls. All expanded rows use the same mean prediction-set-size increment as the reported RCT-Geo $b=0.60$ result, isolating whether worst-client coverage repair is due to targeted expansion rather than simply larger prediction sets.}
+\label{tab:fedrisk-equal-setsize}
+\input{tables/tab_fedrisk_equal_setsize}
+\end{minipage}
+\end{center}
+
+Selective prediction and instance-conditioned conformal variants are treated as secondary diagnostics.
+They expose geometry-risk tradeoffs, but the current evidence does not support a strong target-risk selective-control claim.
+The main reliability claim remains risk-capped targeted geometry conformal with explicit set-size cost.
+
+\subsection{Negative Results and Method Selection}
+
+Several method variants were not selected as the main claim.
+Raw geometry-only risk scores can be weak on some datasets when representation quality is poor or when risk is driven by score shift rather than visual feature shift.
+Instance-conditioned conformal variants can reduce some failures but may enlarge prediction sets too much.
+Selective prediction methods reveal risk-coverage tradeoffs but do not robustly solve target-risk control under the current checkpoints.
+The PACS component stress test shows that removing the risk-control signal weakens tail protection, and pure geometry aggregation fails, so the result is not explained by an unconstrained graph-sharing or prototype-only heuristic.
+These results define the boundary of the claim.
+
+\begin{center}
+\begin{minipage}{\textwidth}
+\captionof{table}{FedRisk reliability summary. Risk-capped targeted geometry conformal reduces worst-client conformal coverage gaps, with prediction-set-size cost reported.}
+\label{tab:fedrisk}
+\input{tables/tab_fedrisk_reliability}
+\end{minipage}
+\end{center}
+
+\section{Discussion}
+
+\subsection{What the Evidence Supports}
+
+The evidence supports four claims.
+First, class-conditional visual geometry is a meaningful descriptor of federated visual heterogeneity.
+It captures more than label skew because it compares clients in the visual representation space used by the model.
+Second, the CLIP ViT-B/16 audit shows that the diagnostic geometry signal persists in a strong frozen visual foundation-model feature space, not only in the ResNet training runs used for control.
+Third, geometry can control worst-client risk in domain-shift FL, especially in the PACS unfrozen active-sparse setting, the OfficeCaltech oriented communication setting, the action-gated DomainNetMini setting, and the floor-constrained BloodMNIST stress row.
+Fourth, the same geometry can be reused by downstream reliability methods, where \riskmethod reduces worst-client conformal coverage gaps under scarce calibration and extreme-tail failures.
+
+\subsection{What the Evidence Does Not Support}
+
+The evidence does not support a universal claim that FedGeo improves all clients or all datasets.
+FedBN is a very strong dense domain-shift baseline, and FedGeo-Full+FedBN should be read as a sparse compatibility result rather than a dense accuracy win.
+OfficeHome is near-neutral, DomainNetMini requires actionability gating, BloodMNIST requires a floor-constrained budget, and CIFAR-100 remains a low-capacity boundary.
+These limitations identify when geometry is descriptive but not sufficient for control.
+They also define the intended scope of the method: FedGeo is a reliability-oriented geometry interface for heterogeneous federated visual learning, not a universal replacement for strong local-normalization, adaptive optimization, or task-specific sparse baselines.
+
+\subsection{Why Geometry Helps Reliability}
+
+Client-wise calibration can be sample-scarce, while pooled calibration can ignore local failures.
+FedGeo geometry provides a third signal: which clients are visually related, novel, or poorly covered.
+\riskmethod uses this signal only to validate downstream reliability repair under explicit set-size costs.
+Thus the reliability claim is bounded: geometry can help target repair when local thresholds are suspiciously weak, but the conformal module is not claimed as a standalone federated conformal SOTA method.
+
+\subsection{Why This Is Not Simple Prototype Aggregation}
+
+A simple prototype aggregation method would compute class means and use them directly as aggregation targets or classifier anchors.
+\method instead treats prototypes as one part of a broader geometry object.
+The distance includes spread, radius, uncertainty, label mismatch, and missing-class structure; the graph, novelty, and coverage-deficit scores are exported independently of the optimizer.
+The goal is to test whether visual geometry explains and controls heterogeneous FL failure, not whether one prototype aggregation rule improves one benchmark.
+
+\clearpage
+\section{Reproducibility and Protocol Compatibility}
+
+\method uses YAML configuration, seed control, CPU debug mode, single-GPU mode, CSV logging, plots, and stable result folders.
+Each run logs the copied config, metrics, per-client metrics, method name, seed, dataset, heterogeneity setting, and round.
+The geometry output protocol is intentionally independent of dataset and model, and is designed for PACS, OfficeHome, DomainNet, MedMNIST, CIFAR, and future visual datasets.
+The final evidence package validates that all FedRisk artifacts contain required logits, labels, client ids, and recommended features.
+Additional seed-level audit trails, component stress tests, and reproduction commands are provided in the Supplementary Material.
+
+\section{Limitations}
+
+First, FedGeo is designed as a worst-client robustness and reliability-control framework.
+Average accuracy is reported throughout as a constraint and tradeoff, rather than as the only success criterion.
+Second, raw $d_{\mathrm{geo}}$ alone does not always predict client risk; representation quality, training dynamics, score shift, and calibration scarcity matter.
+Third, the signature protocol exposes a privacy surface through prototypes, variances, and histograms; deployment requires secure aggregation, quantization, clipping, or DP noise depending on the threat model.
+Fourth, BloodMNIST is a medical image stress test, not proof of hospital-domain deployment.
+Fifth, sparse communication claims require active-coordinate accounting, especially under frozen backbones.
+Sixth, risk-capped conformal prediction improves worst-client coverage gaps with bounded set-size growth, but it does not solve selective target-risk control in all settings.
+
+\section{Conclusion}
+
+This paper presents \method, a federated visual distribution geometry framework for robust and reliable visual recognition.
+By exporting reusable client visual signatures, geometry distances, geometry graphs, novelty scores, and coverage deficits, \method makes client visual heterogeneity measurable and actionable.
+FedGeo-Full uses this geometry to reduce worst-client risk under active sparse communication in the main PACS setting, and FedGeo-Full+FedBN shows that the same interface can be combined with a strong normalization baseline.
+\riskmethod uses the exported geometry to reduce worst-client conformal coverage gaps under scarce calibration and extreme-tail failures.
+The resulting evidence supports a focused conclusion: client visual geometry is not merely descriptive of federated heterogeneity, but can be used to control important worst-client reliability failures when the representation and setting are suitable.
+
+\section*{CRediT Authorship Contribution Statement}
+
+Leyuan Zhang: Conceptualization, Methodology, Software, Validation, Formal analysis, Investigation, Data curation, Writing -- original draft, Visualization.
+Yang Long: Conceptualization, Methodology, Supervision, Writing -- review and editing, Project administration.
+
+\section*{Declaration of Competing Interest}
+
+The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\section*{Funding}
+
+This work was supported by the China Scholarship Council.
+
+\section*{Data Availability}
+
+The experiments use public benchmark datasets or locally prepared subsets following the licenses of the original dataset providers.
+The code, configuration files, table-generation scripts, seed-level derived logs, and reproduction commands needed to reproduce the reported tables are being prepared for release in a public GitHub repository.
+During review, the corresponding source and artifact package can be provided through the submission system or a review link if requested.
+Raw benchmark images are not redistributed by the authors when the original licenses require users to obtain them from the official sources.
+
+\bibliographystyle{apalike}
+\bibliography{references}
+
+\end{document}
+
+

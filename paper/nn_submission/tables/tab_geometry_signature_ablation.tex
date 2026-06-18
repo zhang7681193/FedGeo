@@ -1,0 +1,15 @@
+\tablefontsize
+\begin{tabular}{lccccccrrrr}
+\toprule
+Variant & Proto & Var. & Rad. & Unc. & Label & Miss. & Mean Acc. & Worst Acc. & Worst Risk & $d_{geo}$--Conflict \\
+\midrule
+Label-only & -- & -- & -- & -- & \checkmark & -- & 0.2680 & 0.1500 & 0.1180 & 0.5255 \\
+Prototype-only & \checkmark & -- & -- & -- & -- & -- & 0.2633 & 0.1539 & 0.1094 & 0.9204 \\
+Prototype+label & \checkmark & -- & -- & -- & \checkmark & -- & 0.2717 & 0.1617 & 0.1100 & 0.9264 \\
+Prototype+variance & \checkmark & \checkmark & -- & -- & -- & -- & 0.2631 & 0.1805 & 0.0826 & 0.9227 \\
+Prototype+variance+radius & \checkmark & \checkmark & \checkmark & -- & -- & -- & 0.2691 & 0.1867 & 0.0824 & 0.9094 \\
+No uncertainty & \checkmark & \checkmark & \checkmark & -- & \checkmark & \checkmark & 0.2561 & 0.1555 & 0.1006 & 0.9117 \\
+No missing penalty & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & -- & 0.2564 & 0.1453 & 0.1111 & 0.9069 \\
+Full signature & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & 0.2564 & 0.1453 & 0.1111 & 0.9069 \\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,96 @@
+run:
+  name: pacs_pretrained_unfrozen_active_sparse30_geometry_ablation_proto_cov_radius
+  seed: 0
+  device: auto
+  output_dir: results
+fedrisk_artifacts_dir: fedrisk_artifacts
+fedrisk:
+  enabled: true
+  cal_fraction: 0.5
+  split_mode: prefix
+  include_features: true
+data:
+  dataset: pacs
+  domain_root: C:\Users\zhang\Documents\Codex\2026-05-01\fupsc_selective_comm_pami_dev\data_digits\PACS
+  search_local: true
+  search_workspace_parents: true
+  domains:
+  - art_painting
+  - cartoon
+  - photo
+  - sketch
+  num_classes: 7
+  image_size: 96
+  train_dir_name: train
+  test_dir_name: test
+  train_split: 0.8
+  batch_size: 32
+  num_workers: 0
+  pin_memory: false
+  max_train_samples_per_client: 512
+  max_test_samples_per_client: 256
+model:
+  name: resnet18
+  num_classes: 7
+  pretrained: true
+  freeze_backbone: false
+training:
+  rounds: 10
+  local_epochs: 1
+  optimizer: sgd
+  lr: 0.005
+  momentum: 0.9
+  weight_decay: 0.0001
+  fedprox_mu: 0.0
+  client_fraction: 1.0
+  eval_every: 1
+geometry:
+  enabled: true
+  max_batches: null
+  distance_weights:
+    proto: 1.0
+    cov: 0.2
+    radius: 0.2
+    uncertainty: 0.0
+    label: 0.0
+    missing: 0.0
+  graph_tau: 1.0
+  novelty_k: 2
+diagnostics:
+  enabled: true
+communication:
+  total_fraction: 0.3
+  min_fraction: 0.05
+  budget_basis: active
+  eta: 3.0
+  mu: 0.1
+  lambda_privacy: 0.0
+  utility_mode: abs_delta
+  active_epsilon: 1.0e-12
+  sparse_methods:
+  - fedgeo_comm
+  - fedgeo_full
+  layer_privacy_risk:
+    classifier: 1.0
+    fc: 1.0
+    default: 0.0
+method_defaults:
+  fedprox_mu: 0.01
+  qffl_q: 1.0
+methods:
+- fedgeo_full
+fedgeo:
+  agg_gamma: 1.0
+  fair_gamma: 0.5
+  fair_novelty_weight: 0.25
+  performance_risk_weight: 0.5
+  communication_history_risk_weight: 0.25
+  max_weight_ratio: 1.75
+  max_client_weight: 0.45
+  warmup_rounds: 2
+  warmup_min_scale: 0.35
+  guard_enabled: true
+  guard_acc_drop_tolerance: 0.02
+  guard_risk_improvement_tolerance: 0.0
+  guard_scale: 0.6
+  anchor_alpha: 0.15

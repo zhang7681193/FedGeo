@@ -1,0 +1,16 @@
+\tablefontsize
+\begingroup
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{0.22\textwidth}p{0.24\textwidth}p{0.25\textwidth}p{0.20\textwidth}@{}}
+\toprule
+Theory or design statement & Observable test & Main evidence & Boundary readout \\
+\midrule
+Signature transport bounds link prototypes, radii, and variance to class-conditional feature mismatch & $d_{\mathrm{geo}}$--update-conflict correlation; signature-component ablation & PACS component and signature ablations; CLIP feature-backbone diagnostic & Weak features can make geometry descriptive but not controllable \\
+Client-level mismatch bound adds label mass and missing support to visual mismatch & label-only versus visual-geometry ablation; missing-support diagnostics & label-only is weaker than prototype-based visual geometry on PACS & Missing-class terms need gating when support mismatch is not the active failure mode \\
+Geometry graph has a bias--variance tradeoff & graph aggregation alone versus guarded FedGeo-Full & PACS component stress test: unconstrained graph sharing hurts tail risk & Small visual distance must align with update compatibility \\
+Coverage deficit should signal tail risk when feature mismatch drives failure & coverage-deficit/risk correlations; worst-client risk deltas & PACS, OfficeCaltech, gated DomainNetMini, floor-constrained BloodMNIST & FedBN saturation, score shift, or accuracy-floor settings may leave little tail leverage \\
+Deficit-weighted sparse budgets protect unique corrective updates & active-coordinate coverage with worst-risk deltas & PACS active-sparse and OfficeCaltech active-30\% results & Frozen backbones require active-coordinate accounting rather than nominal sparsity \\
+Fixed-budget reliability repair should target reducible client gaps, not uniformly enlarge sets & equal-set-size conformal controls & FedRisk suspicious and geometry-gated expansion reduce worst gap at matched set size & FedRisk is downstream validation, not a second training method \\
+\bottomrule
+\end{tabular}
+\endgroup

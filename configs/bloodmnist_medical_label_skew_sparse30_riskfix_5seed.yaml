@@ -1,0 +1,116 @@
+run:
+  name: bloodmnist_medical_label_skew_sparse30_riskfix_5seed
+  output_root: results
+  seed: 0
+  device: auto
+  always_use_method_subdirs: true
+  skip_completed: true
+
+fedrisk_artifacts_dir: fedrisk_artifacts
+
+fedrisk:
+  enabled: true
+  cal_fraction: 0.5
+  split_mode: prefix
+  include_features: true
+
+data:
+  dataset: bloodmnist
+  medmnist_name: bloodmnist
+  root: data_medmnist
+  download: true
+  num_classes: 8
+  num_clients: 8
+  partition: label_skew_dirichlet
+  dirichlet_alpha: 0.3
+  align_test_with_train: true
+  min_train_size: 32
+  max_train_samples_per_client: 1024
+  max_test_samples_per_client: 512
+  image_size: 64
+  batch_size: 64
+  num_workers: 0
+  pin_memory: true
+
+model:
+  name: simple_cnn
+  num_classes: 8
+
+training:
+  rounds: 10
+  local_epochs: 1
+  optimizer: sgd
+  lr: 0.05
+  momentum: 0.9
+  weight_decay: 0.0005
+  fedprox_mu: 0.0
+  client_fraction: 1.0
+  eval_every: 1
+
+geometry:
+  enabled: true
+  extract_on: global
+  max_batches: 8
+  distance_weights:
+    proto: 1.0
+    cov: 0.2
+    radius: 0.2
+    uncertainty: 0.2
+    label: 0.5
+    missing: 1.0
+  graph_tau: 1.0
+  novelty_k: 3
+  coverage_graph_weight: 0.0
+  risk_coverage_graph_weight: 0.0
+  risk_label_breadth_weight: 0.6
+  risk_feature_energy_weight: 0.0
+
+diagnostics:
+  enabled: true
+
+communication:
+  sparse_methods:
+    - topk
+    - utility_only
+    - fedgeo_comm
+    - fedgeo_full
+  budget_basis: all
+  total_fraction: 0.3
+  min_fraction: 0.05
+  active_epsilon: 1.0e-12
+  eta: 3.0
+  mu: 0.1
+  lambda_privacy: 0.0
+  utility_mode: abs_delta
+  layer_privacy_risk:
+    classifier: 1.0
+    fc: 1.0
+    default: 0.1
+
+methods:
+  - fedavg
+  - fedgeo_full
+
+fedgeo:
+  agg_gamma: 0.0
+  fair_gamma: 0.80
+  fair_coverage_weight: 1.0
+  fair_risk_geo_weight: 0.0
+  fair_novelty_weight: 0.0
+  performance_risk_weight: 1.0
+  risk_control:
+    novelty_weight: 0.0
+    coverage_weight: 1.0
+    risk_geo_weight: 0.0
+    previous_risk_weight: 1.0
+    label_support_weight: 0.5
+    margin_weight: 0.0
+    conflict_weight: 0.5
+    label_breadth_weight: 0.25
+  guarded_dro_rho: 0.35
+  max_weight_ratio: 2.0
+  max_client_weight: 0.45
+  anchor_alpha: 0.10
+  warmup_rounds: 3
+  warmup_min_scale: 0.50
+  guard_enabled: false

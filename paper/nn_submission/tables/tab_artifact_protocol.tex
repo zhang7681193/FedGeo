@@ -1,0 +1,14 @@
+\tablefontsize
+\begin{tabular}{p{0.18\textwidth}p{0.28\textwidth}p{0.46\textwidth}}
+\toprule
+Module & Artifact & Required contents \\
+\midrule
+Geometry signature & \texttt{client\_signatures\_round\_\{t\}.pkl} & client id, round id, prototypes, variances, radii, uncertainties, counts, label histogram \\
+Distance matrix & \texttt{d\_geo\_round\_\{t\}.npy} & pairwise geometry distance across clients \\
+Geometry graph & \texttt{geometry\_graph\_round\_\{t\}.npy} & row-normalized soft geometry graph \\
+Novelty & \texttt{novelty\_scores\_round\_\{t\}.csv} & one novelty score per client \\
+Coverage deficit & \texttt{coverage\_deficit\_round\_\{t\}.csv} & one coverage-deficit score per client \\
+Prototype export & \texttt{prototypes\_round\_\{t\}.pkl} & class-conditional prototypes for downstream methods \\
+FedRisk logits & \texttt{model\_outputs\_round\_\{t\}.npz} & calibration/test logits, labels, client ids, and visual features \\
+\bottomrule
+\end{tabular}

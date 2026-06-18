@@ -1,0 +1,86 @@
+run:
+  name: pacs_fedavg_debug
+  output_root: results
+  seed: 0
+  device: cpu
+
+fedrisk_artifacts_dir: fedrisk_artifacts
+
+fedrisk:
+  enabled: true
+  cal_fraction: 0.5
+  split_mode: prefix
+  include_features: true
+
+data:
+  dataset: pacs
+  root: data
+  domain_root: null
+  search_local: true
+  search_workspace_parents: true
+  domains:
+    - art_painting
+    - cartoon
+    - photo
+    - sketch
+  num_classes: 7
+  image_size: 224
+  train_split: 0.8
+  batch_size: 16
+  num_workers: 2
+  pin_memory: false
+
+model:
+  name: resnet18
+  num_classes: 7
+
+training:
+  rounds: 2
+  local_epochs: 1
+  optimizer: sgd
+  lr: 0.01
+  momentum: 0.9
+  weight_decay: 0.0005
+  fedprox_mu: 0.0
+  client_fraction: 1.0
+  eval_every: 1
+
+geometry:
+  enabled: true
+  extract_on: global
+  max_batches: 10
+  distance_weights:
+    proto: 1.0
+    cov: 0.2
+    radius: 0.2
+    uncertainty: 0.2
+    label: 0.5
+    missing: 1.0
+  graph_tau: 1.0
+  novelty_k: 2
+  coverage_graph_weight: 0.75
+
+diagnostics:
+  enabled: true
+
+communication:
+  sparse_methods: []
+  total_fraction: 0.1
+  min_fraction: 0.02
+  eta: 3.0
+  mu: 0.1
+  lambda_privacy: 0.0
+  utility_mode: abs_delta
+  layer_privacy_risk:
+    fc: 1.0
+    default: 0.1
+
+methods:
+  - fedavg
+
+fedgeo:
+  agg_gamma: 1.0
+  fair_gamma: 0.5
+  fair_novelty_weight: 0.0
+  max_weight_ratio: 1.75
+  max_client_weight: 0.45

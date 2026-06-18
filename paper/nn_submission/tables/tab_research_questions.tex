@@ -1,0 +1,12 @@
+\tablefontsize
+\begin{tabular}{p{0.24\textwidth}p{0.31\textwidth}p{0.35\textwidth}}
+\toprule
+Question & Measured by & Evidence used \\
+\midrule
+Does visual geometry explain FL failure? & $d_{\mathrm{geo}}$--conflict and geometry--risk correlations & FedGeo-Diag and all FedAvg runs \\
+Can geometry reduce worst-client risk? & worst-client accuracy/risk, accuracy drop, drift & FedGeo-Full versus FedAvg/Top-k/Utility-only \\
+Is sparse communication real? & active-coordinate coverage and all-parameter communication & active-budget PACS and DomainNetMini runs \\
+Does geometry help reliability? & worst-client conformal gap and set size & FedRisk risk-capped targeted conformal \\
+Where does it fail? & support and boundary rows & OfficeHome, CIFAR, BloodMNIST, DomainNetMini \\
+\bottomrule
+\end{tabular}

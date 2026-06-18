@@ -1,0 +1,101 @@
+run:
+  name: domainnetmini_pretrained_debug
+  output_root: results
+  seed: 0
+  device: auto
+
+fedrisk_artifacts_dir: fedrisk_artifacts
+
+fedrisk:
+  enabled: true
+  cal_fraction: 0.5
+  split_mode: prefix
+  include_features: true
+
+data:
+  dataset: domainnet
+  root: data
+  domain_root: 'C:\Users\zhang\Documents\Codex\2026-05-01\fupsc_selective_comm_pami_dev\data_domainnet\DomainNetMini'
+  search_local: true
+  search_workspace_parents: true
+  domains:
+    - clipart
+    - infograph
+    - painting
+    - quickdraw
+    - real
+    - sketch
+  num_classes: 60
+  image_size: 96
+  train_dir_name: train
+  test_dir_name: test
+  train_split: 0.8
+  batch_size: 32
+  num_workers: 2
+  pin_memory: true
+
+model:
+  name: resnet18_vision
+  num_classes: 60
+  pretrained: true
+  freeze_backbone: true
+
+training:
+  rounds: 5
+  local_epochs: 3
+  optimizer: sgd
+  lr: 0.1
+  momentum: 0.9
+  weight_decay: 0.0001
+  fedprox_mu: 0.0
+  client_fraction: 1.0
+  eval_every: 1
+
+geometry:
+  enabled: true
+  extract_on: global
+  max_batches: 8
+  distance_weights:
+    proto: 1.0
+    cov: 0.2
+    radius: 0.2
+    uncertainty: 0.2
+    label: 0.5
+    missing: 1.0
+  graph_tau: 1.0
+  novelty_k: 2
+  coverage_graph_weight: 0.75
+  risk_coverage_graph_weight: 0.0
+  risk_label_breadth_weight: 0.0
+  risk_feature_energy_weight: 1.0
+
+diagnostics:
+  enabled: true
+
+communication:
+  sparse_methods:
+    - fedgeo_comm
+    - fedgeo_full
+  total_fraction: 0.1
+  min_fraction: 0.02
+  eta: 3.0
+  mu: 0.1
+  lambda_privacy: 0.0
+  utility_mode: abs_delta
+  layer_privacy_risk:
+    classifier: 1.0
+    fc: 1.0
+    default: 0.1
+
+methods:
+  - fedavg
+  - fedgeo_comm
+  - fedgeo_fair
+  - fedgeo_full
+
+fedgeo:
+  agg_gamma: 1.0
+  fair_gamma: 0.5
+  fair_novelty_weight: 0.0
+  max_weight_ratio: 1.75
+  max_client_weight: 0.45

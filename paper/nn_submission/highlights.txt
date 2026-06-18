@@ -1,0 +1,5 @@
+Client neural geometry predicts federated update conflict and tail risk.
+FedGeo exports reusable visual signatures for diagnosis and control.
+Active sparse geometry control reduces worst-client failure on PACS.
+Ten-seed PACS and OfficeCaltech tests support reliability gains.
+FedRisk validates geometry for bounded conformal reliability repair.

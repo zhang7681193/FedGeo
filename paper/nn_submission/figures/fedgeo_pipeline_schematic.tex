@@ -1,0 +1,54 @@
+\begingroup
+\definecolor{fgBlue}{HTML}{DDEBFF}
+\definecolor{fgBlueLine}{HTML}{3B6EA8}
+\definecolor{fgGreen}{HTML}{E1F3E6}
+\definecolor{fgGreenLine}{HTML}{3C8B5A}
+\definecolor{fgGold}{HTML}{FFF0CC}
+\definecolor{fgGoldLine}{HTML}{B7791F}
+\definecolor{fgRose}{HTML}{F8E4E8}
+\definecolor{fgRoseLine}{HTML}{B84864}
+\definecolor{fgGray}{HTML}{F4F6F8}
+\definecolor{fgGrayLine}{HTML}{7A869A}
+\setlength{\fboxsep}{5pt}
+\newcommand{\fedgeobox}[5]{%
+\fcolorbox{#1}{#2}{%
+\begin{minipage}[t][#3][t]{#4}
+\raggedright
+\textbf{#5}
+\end{minipage}}}
+\newcommand{\fedgeoarrow}{\raisebox{0.43in}{\Large$\Rightarrow$}}
+
+\begin{tabular}{@{}c@{\hspace{0.015\textwidth}}c@{\hspace{0.015\textwidth}}c@{\hspace{0.015\textwidth}}c@{\hspace{0.015\textwidth}}c@{}}
+\fedgeobox{fgBlueLine}{fgBlue}{1.05in}{0.205\textwidth}{Client visual data\\[2pt]
+\normalfont\scriptsize Local images and labels stay on clients; each domain/client can have different class-conditional appearance.}
+&
+\fedgeoarrow
+&
+\fedgeobox{fgGreenLine}{fgGreen}{1.05in}{0.255\textwidth}{\signature\\[2pt]
+\normalfont\scriptsize Class prototypes, variances, radii, uncertainty, counts, and label histogram extracted from representation $h_\theta(x)$.}
+&
+\fedgeoarrow
+&
+\fedgeobox{fgGoldLine}{fgGold}{1.05in}{0.300\textwidth}{Exported geometry interface\\[2pt]
+\normalfont\scriptsize $d_{\mathrm{geo}}$, graph $A$, novelty, coverage deficit, prototypes, and stable per-round artifact files.}
+\end{tabular}
+
+\vspace{0.45em}
+\fcolorbox{fgGrayLine}{fgGray}{%
+\begin{minipage}{0.965\textwidth}
+\centering
+\textbf{One reusable geometry object, three actionability tests}
+\end{minipage}}
+\vspace{0.35em}
+
+\begin{tabular}{@{}c@{\hspace{0.018\textwidth}}c@{\hspace{0.018\textwidth}}c@{}}
+\fedgeobox{fgGrayLine}{white}{0.86in}{0.295\textwidth}{Diagnostics\\[2pt]
+\normalfont\scriptsize Does geometry predict update conflict, client drift, accuracy drop, and worst-client risk?}
+&
+\fedgeobox{fgRoseLine}{fgRose}{0.86in}{0.295\textwidth}{Training-time control\\[2pt]
+\normalfont\scriptsize Geometry-aware sparse routing, robust weighting, rare-mode protection, and FedBN compatibility under actionability gates.}
+&
+\fedgeobox{fgGreenLine}{white}{0.86in}{0.295\textwidth}{Downstream reliability\\[2pt]
+\normalfont\scriptsize \riskmethod consumes frozen geometry plus raw logits/features to test client-wise calibration and conformal coverage repair.}
+\end{tabular}
+\endgroup

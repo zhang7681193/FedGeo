@@ -1,0 +1,10 @@
+\tablefontsize
+\begin{tabular}{lrrrrrrp{0.23\linewidth}}
+\toprule
+Dataset & Dense Mean & Dense Worst & $\Delta$Mean & $\Delta$Worst & $\Delta$Risk & Active Cov. & Readout \\
+\midrule
+PACS & 0.8172 & 0.7594 & 0.0068 & 0.0047 & 0.0021 & 0.2982 & near-FedBN accuracy at active-sparse cost \\
+OfficeHome & 0.4094 & 0.3125 & 0.0000 & 0.0000 & 0.0000 & 1.0000 & lossless total-coordinate sparse FedBN \\
+DomainNetMini & 0.6068 & 0.2419 & -0.0006 & 0.0484 & -0.0489 & 1.0000 & tail-risk gain without mean-accuracy cost \\
+\bottomrule
+\end{tabular}

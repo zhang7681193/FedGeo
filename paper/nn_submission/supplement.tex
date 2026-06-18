@@ -1,0 +1,204 @@
+\documentclass[10pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{url}
+
+\setmainfont{Times New Roman}
+\setsansfont{Arial}
+\setmonofont{Consolas}
+\newcommand{\tablefontsize}{\scriptsize}
+
+\graphicspath{{figures/}}
+
+\begin{document}
+
+\title{Supplementary Material for ``FedGeo: Client Neural Representation Geometry for Robust and Reliable Federated Visual Learning''}
+\author{Leyuan Zhang and Yang Long}
+\maketitle
+
+\section{Overview}
+
+This supplement records additional evidence, artifact checks, and reproduction details for the main paper.
+The main manuscript contains the central PACS result, the FedRisk reliability summary including equal-set-size controls, and the final support/boundary interpretation.
+The supplement keeps nonessential but useful details separate so that the main article can focus on the core reliability-oriented geometry argument.
+
+\section{Artifact Protocol}
+
+Every FedGeo run writes a copied YAML config, round-wise metrics, per-client metrics, geometry outputs, aggregation weights, communication logs, and figures.
+The required geometry directory contains:
+\begin{itemize}
+    \item \texttt{client\_signatures\_round\_\{t\}.pkl}
+    \item \texttt{d\_geo\_round\_\{t\}.npy}
+    \item \texttt{geometry\_graph\_round\_\{t\}.npy}
+    \item \texttt{novelty\_scores\_round\_\{t\}.csv}
+    \item \texttt{coverage\_deficit\_round\_\{t\}.csv}
+    \item \texttt{prototypes\_round\_\{t\}.pkl}
+\end{itemize}
+FedRisk additionally consumes per-round model-output NPZ artifacts containing calibration/test logits, labels, client ids, and features.
+The final validation pass checked 72 FedRisk artifact rows and found all required fields present.
+
+\section{PACS Ten-Seed Audit Trail}
+
+Table~\ref{tab:supp-pacs-core-per-seed} expands the main-paper ten-seed PACS core comparison into paired seed-level deltas.
+The table is intended as an audit trail for the central claim.
+It shows why the paper emphasizes worst-client reliability rather than average-accuracy SOTA: mean accuracy is positive on average but not positive in every seed, whereas worst-client risk and update conflict improve in all ten paired seeds.
+
+\begin{table*}[t]
+\centering
+\caption{PACS core FedGeo-Full minus FedAvg deltas over ten paired seeds. Negative $\Delta$Risk and $\Delta$Conflict are better.}
+\label{tab:supp-pacs-core-per-seed}
+\input{tables/tab_pacs_core_10seed_per_seed}
+\end{table*}
+
+Table~\ref{tab:supp-pacs-component-stress} is included for the strict-reviewer question of whether FedGeo is merely a loose bundle of modules.
+It should not be read as a monotone hyperparameter ablation where every switch must improve every metric.
+Instead, it is a method-selection stress test.
+The two most important rows are negative controls: removing the risk-control signal worsens tail risk, and using geometry aggregation alone fails badly.
+This supports the paper's main design choice that the geometry object must be used through actionability-aware sparse and risk controls, not through unconstrained graph sharing.
+Some implementation details, such as prototype regularization and protected-layer masks, are near-neutral in PACS and are kept for protocol consistency or for harder settings rather than as the main source of the result.
+The no-alignment-guard row is tail-favorable on PACS but is not treated as a universal controller because the main paper's theory and boundary datasets require orientation/actionability checks.
+
+\begin{table*}[t]
+\centering
+\caption{PACS component stress tests over five seeds. Lower worst risk and conflict are better. The table is a strict-reviewer stress test: it shows that risk-control and guarded sparse routing matter, while pure graph aggregation is not sufficient.}
+\label{tab:supp-pacs-component-stress}
+\resizebox{\textwidth}{!}{\input{tables/tab_pacs_component_stress}}
+\end{table*}
+
+Table~\ref{tab:supp-pacs-core-manifest} gives the file templates for the corresponding logs.
+The full machine-readable manifest is included in the released evidence package under the PACS ten-seed audit directory.
+For each seed and method, the manifest lists the aggregate metrics, per-client metrics, diagnostics, communication logs, final distance/conflict matrices, and geometry-output directory.
+These files are the intended rebuttal/audit source if reviewers request client-wise PACS traces.
+
+\begin{table*}[t]
+\centering
+\caption{PACS ten-seed audit-log manifest. Here $s\in\{0,\ldots,9\}$ and $m\in\{\mathrm{fedavg},\mathrm{fedgeo\_full}\}$.}
+\label{tab:supp-pacs-core-manifest}
+\resizebox{\textwidth}{!}{\input{tables/tab_pacs_core_10seed_audit_manifest}}
+\end{table*}
+
+\section{Additional Domain-Shift Tables}
+
+Table~\ref{tab:supp-officecaltech} gives an OfficeCaltech full-control ablation.
+The main paper reports the selected oriented FedGeo-Comm variant over ten seeds.
+It is strong against FedAvg on mean accuracy, worst-client accuracy, worst-client risk, and update conflict at the Top-$k$ active budget.
+Against Top-$k$, the average accuracy/risk frontier remains positive but the paired tail-risk advantage is less stable, so the main paper treats this as a frontier result rather than a decisive sparse-baseline domination result.
+This supplementary table is retained to show why the oriented communication-only controller is the cleaner OfficeCaltech support row.
+
+\begin{table*}[t]
+\centering
+\caption{OfficeCaltech oriented FedGeo-Comm paired ten-seed deltas. Negative $\Delta$Risk and $\Delta$Conf. are better. The left block compares against FedAvg; the right block compares against Top-$k$ at the same active-coordinate budget.}
+\label{tab:supp-officecaltech-oriented-per-seed}
+\resizebox{\textwidth}{!}{\input{tables/tab_office_caltech_oriented_10seed_per_seed}}
+\end{table*}
+
+The full OfficeCaltech audit manifest is included in the released evidence package under the OfficeCaltech oriented-communication audit directory.
+This seed-level table is included to make the support-row boundary explicit: the oriented controller is consistently favorable against FedAvg, while the Top-$k$ comparison should be read as an average frontier rather than a seed-wise dominance result.
+
+\begin{table*}[t]
+\centering
+\caption{OfficeCaltech unfrozen active-sparse 30 percent support result.}
+\label{tab:supp-officecaltech}
+\resizebox{\textwidth}{!}{\input{tables/tab_office_caltech}}
+\end{table*}
+
+Table~\ref{tab:supp-domainnetmini} gives the DomainNetMini actionability-gated FedBN stress result.
+The earlier version of this experiment had a large mean-accuracy cost.
+The final actionability gate suppresses geometry-only reweighting when visual geometry is anti-correlated with update conflict, yielding tail-risk improvement with negligible mean-accuracy change.
+
+\begin{table*}[t]
+\centering
+\caption{DomainNetMini actionability-gated FedBN-hybrid support result.}
+\label{tab:supp-domainnetmini}
+\resizebox{\textwidth}{!}{\input{tables/tab_domainnetmini}}
+\end{table*}
+
+\section{Medical and Large-Class Boundary Tables}
+
+Table~\ref{tab:supp-bloodmnist} gives the BloodMNIST application stress test after upgrading the medical row to five seeds.
+The final row uses the floor-constrained sparse communication variant derived in the main paper: it improves mean accuracy, worst-client accuracy, worst-client risk, and update conflict relative to FedAvg.
+The paired signal is weaker than the PACS main result, so this remains a medical application support row rather than a primary claim.
+
+\begin{table*}[t]
+\centering
+\caption{BloodMNIST medical label-skew stress test.}
+\label{tab:supp-bloodmnist}
+\resizebox{\textwidth}{!}{\input{tables/tab_bloodmnist}}
+\end{table*}
+
+\section{Optional Robustness Checks}
+
+Table~\ref{tab:supp-round-sanity} compares existing PACS 5-round and 10-round runs.
+The 10-round setting strengthens the main PACS result: FedGeo-Full moves from a pure worst-risk tradeoff at 5 rounds to simultaneous mean-accuracy and worst-risk improvement at 10 rounds.
+
+\begin{table*}[t]
+\centering
+\caption{PACS round-count sanity check using existing unfrozen active-sparse runs.}
+\label{tab:supp-round-sanity}
+\resizebox{\textwidth}{!}{\input{tables/tab_pacs_round_sanity}}
+\end{table*}
+
+Table~\ref{tab:supp-geo-noise} reports a lightweight geometry-noise sensitivity analysis.
+Gaussian noise is added to the final-round $d_{\mathrm{geo}}$ matrix at fractions of the empirical off-diagonal standard deviation.
+This is not a formal differential-privacy guarantee; it is a sanity check that the diagnostic geometry-conflict signal is not destroyed by small perturbations.
+
+\begin{table*}[t]
+\centering
+\caption{PACS geometry-noise sensitivity. The geometry-conflict correlation remains stable under small perturbations, supporting future DP/quantization variants.}
+\label{tab:supp-geo-noise}
+\input{tables/tab_geometry_noise_sensitivity}
+\end{table*}
+
+Table~\ref{tab:supp-cifar100} gives the CIFAR-100 large-class boundary result.
+It is included to show that geometry-conflict signals do not automatically imply strong control under weak representation and low absolute accuracy.
+
+\begin{table*}[t]
+\centering
+\caption{CIFAR-100 label-skew large-class boundary result.}
+\label{tab:supp-cifar100}
+\resizebox{\textwidth}{!}{\input{tables/tab_cifar100}}
+\end{table*}
+
+\section{FedRisk Consumption Commands}
+
+FedRisk can consume a final-round artifact and the matching geometry directory with commands of the form shown in Table~\ref{tab:supp-fedrisk-cmd}.
+
+\begin{table*}[t]
+\centering
+\caption{FedRisk command templates. Paths are shortened with ellipses for readability.}
+\label{tab:supp-fedrisk-cmd}
+\scriptsize
+\begin{tabular}{p{0.96\textwidth}}
+\toprule
+\texttt{python scripts/run\_fedrisk\_geometry\_conformal.py} \\
+\quad \texttt{--artifacts results/.../fedrisk\_artifacts/model\_outputs\_round\_9.npz} \\
+\quad \texttt{--geometry-dir results/.../geometry\_outputs --round 9} \\
+\midrule
+\texttt{python scripts/run\_fedrisk\_risk\_conditioned\_conformal.py} \\
+\quad \texttt{--artifacts results/.../fedrisk\_artifacts/model\_outputs\_round\_9.npz} \\
+\quad \texttt{--geometry-dir results/.../geometry\_outputs} \\
+\quad \texttt{--risk-scores-path results/.../fedrisk\_risk\_diagnostics/risk\_scores.csv} \\
+\quad \texttt{--round 9 --risk-target coverage\_deficit --risk-method geometry\_only} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Reproduction Commands}
+
+The final PACS evidence combines the active-sparse FedGeo rows, the FedBN/FedProto rows, and the audited SCAFFOLD/FedAdam rows.
+The primary five-seed table is generated by the revision asset-building script, which writes corrected statistics into the final evidence package.
+The old unstable SCAFFOLD/FedAdam pilot rows are not used in the final tables.
+The PACS 5-vs-10 round sanity uses \path{configs/pacs_pretrained_unfrozen_active_sparse30_compare.yaml} and \path{configs/pacs_pretrained_unfrozen_active_sparse30_10round_compare.yaml}.
+
+\section{Claim Boundaries}
+
+FedGeo should not be read as an average-accuracy SOTA method.
+Its strongest claim is worst-client robustness and reliability control under visual heterogeneity.
+The boundary results are intentionally retained because they show when geometry is descriptive but not sufficient for control.
+This distinction is central to the paper's interpretation.
+
+\end{document}

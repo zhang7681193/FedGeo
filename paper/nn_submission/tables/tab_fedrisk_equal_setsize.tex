@@ -1,0 +1,13 @@
+\tablefontsize
+\begin{tabular}{lrrrrp{0.22\linewidth}}
+\toprule
+Equal-size control & Worst Gap & Gap Red. & Mean Cov. & Set Size & Role \\
+\midrule
+Local/Mondrian & 0.0491 & 0.0000 & 0.9074 & 2.1502 & unexpanded per-client threshold \\
+Uniform local expansion & 0.0365 & 0.0126 & 0.9279 & 2.4432 & same set-size cost without targeting \\
+Calibration-scarcity expansion & 0.0365 & 0.0126 & 0.9279 & 2.4432 & targets small calibration subsets only \\
+Suspicious-local expansion & 0.0059 & 0.0432 & 0.9336 & 2.4432 & targets suspiciously low local thresholds \\
+Geometry-gated suspicious expansion & 0.0059 & 0.0432 & 0.9338 & 2.4432 & uses FedGeo risk geometry as a gate on suspicious local thresholds \\
+\bottomrule
+\end{tabular}
+% Mean-set-size delta matched to RCT-Geo b=0.60: 0.2923.

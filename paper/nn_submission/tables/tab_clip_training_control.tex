@@ -1,0 +1,11 @@
+\tablefontsize
+\begin{tabular}{lrrrrrrr}
+\toprule
+Method & Mean Acc & Worst Acc & Worst Risk & Conflict & $d_{geo}$--Risk & Active Cov. & All-param Comm. \\
+\midrule
+FedAvg & 0.9783 & 0.9344 & 0.0439 & 0.4369 & 0.7731 & 1.0000 & 1.0000 \\
+FedGeo-Full & 0.9787 & 0.9375 & 0.0412 & 0.4325 & 0.7729 & 1.0000 & 2.4e-5 \\
+\midrule
+FedGeo-Full minus FedAvg & 0.0004 & 0.0031 & -0.0027 & -0.0043 & -- & -- & -- \\
+\bottomrule
+\end{tabular}

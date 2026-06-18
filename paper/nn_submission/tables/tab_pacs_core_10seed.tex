@@ -1,0 +1,13 @@
+\tablefontsize
+\begin{tabular}{lrrrrrr}
+\toprule
+Method & Mean Acc & Worst Acc & Worst Risk & Conflict & Comm & Active Cov. \\
+\midrule
+FedAvg & 0.7014 & 0.5516 & 0.1498 & 0.5782 & 1.0000 & 1.0000 \\
+FedGeo-Full active-30\% & 0.7104 & 0.6055 & 0.1049 & 0.5710 & 0.3266 & 0.3267 \\
+\midrule
+FedGeo-Full minus FedAvg & 0.0090 & 0.0539 & -0.0449 & -0.0072 & -- & -- \\
+Improving seeds & 7/10 & 9/10 & 10/10 & 10/10 & -- & -- \\
+One-sided sign-test $p$ & 0.1719 & 0.0107 & 0.0010 & 0.0010 & -- & -- \\
+\bottomrule
+\end{tabular}

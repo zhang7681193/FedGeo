@@ -1,0 +1,12 @@
+\tablefontsize
+\begin{tabular}{lll}
+\toprule
+File type & Path template & Purpose \\
+\midrule
+Round metrics & \texttt{results/pacs\_...\_seed\{s\}/\{m\}/metrics.csv} & Aggregate accuracy/risk by round \\
+Per-client metrics & \texttt{results/pacs\_...\_seed\{s\}/\{m\}/per\_client\_metrics.csv} & Client-wise accuracy and risk \\
+Diagnostics & \texttt{results/pacs\_...\_seed\{s\}/\{m\}/diagnostics.csv} & Conflict and geometry correlations \\
+Communication & \texttt{results/pacs\_...\_seed\{s\}/\{m\}/communication.csv} & Sparse budget and active coverage \\
+Geometry outputs & \texttt{results/pacs\_...\_seed\{s\}/\{m\}/geometry\_outputs/} & Signatures, graphs, prototypes \\
+\bottomrule
+\end{tabular}

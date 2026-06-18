@@ -1,0 +1,18 @@
+\tablefontsize
+\begingroup
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}p{0.14\textwidth}p{0.22\textwidth}p{0.09\textwidth}p{0.14\textwidth}p{0.29\textwidth}@{}}
+\toprule
+Dataset & Client construction & Classes & Model & Role in paper \\
+\midrule
+PACS & visual domains as clients & 7 & ResNet18 & main domain-shift evidence \\
+PACS-CLIP & visual domains as clients & 7 & frozen CLIP ViT-B/16 & feature-backbone audit and head-control check \\
+OfficeCaltech & visual domains as clients & 10 & ResNet18 & real-domain support \\
+OfficeHome & visual domains as clients & 65 & ResNet18 & weak-positive support \\
+DomainNetMini & visual domains as clients & 60 & ResNet18 & communication-stress support \\
+CIFAR-10 & label-skew clients & 10 & SimpleCNN & label-skew boundary \\
+CIFAR-100 & label-skew clients & 100 & SimpleCNN & large-class boundary \\
+BloodMNIST & label-skew clients & 8 & SimpleCNN & medical application stress test \\
+\bottomrule
+\end{tabular}
+\endgroup
